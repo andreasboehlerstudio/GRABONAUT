@@ -350,3 +350,5 @@
 .complete__path.is-draggable:hover .complete__grip { opacity: 0.9; }
 .complete__tools { display: flex; align-items: center; gap: 4px; margin: -8px 22px 12px; }
 .complete__tools .btn { color: var(--text-secondary); }
+.video-error { margin: 9px 0; max-height: 100px; overflow: auto; overflow-wrap: anywhere; font-size: 12px; }
+.video-error summary { cursor: pointer; }

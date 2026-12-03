@@ -2161,6 +2161,14 @@ pub(crate) fn is_video_page(url: &str) -> bool {
         ItemKind::Hls | ItemKind::Dash | ItemKind::Torrent
     ) || crate::categories::extension_of(u.path())
         .is_some_and(|e| e.len() <= 4 && e != "html" && e != "php");
+    if matches!(u.scheme(), "http" | "https")
+        && let Some(id) = u.path().trim_end_matches('/').get(7..)
+        && u.path().get(..7).is_some_and(|p| p.eq_ignore_ascii_case("/watch/"))
+        && !id.is_empty()
+        && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        return true;
+    }
     !direct
         && VIDEO_SITES
             .iter()
@@ -2264,6 +2272,11 @@ mod tests {
         assert!(!is_video_page("https://example.com/video.mp4"));
         assert!(!is_video_page("https://cdn.vimeo.com/file.mp4"));
         assert!(!is_video_page("https://notyoutube.com/watch"));
+        assert!(is_video_page("https://media.example/watch/1673441?q=de"));
+        assert!(is_video_page("https://media.example/watch/ab_c-1/"));
+        assert!(!is_video_page("https://media.example/watch/file.zip"));
+        assert!(!is_video_page("https://media.example/page?u=/watch/123"));
+        assert!(!is_video_page("ftp://media.example/watch/123"));
     }
 }
 

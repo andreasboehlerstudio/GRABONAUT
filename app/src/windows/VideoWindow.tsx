@@ -8,7 +8,9 @@ import { Icon } from "../design/icons";
 import { api, onCoreEvent, type PlaylistEntry, type VideoChoice, type VideoProbe } from "../lib/api";
 import { formatBytes, formatClock, hostOf } from "../lib/format";
 import { noSubtitlesFor, splitLangs } from "../lib/subtitles";
-import { t, tk } from "../lib/i18n";
+import { getLanguage, t, tk } from "../lib/i18n";
+import { openUrl } from "../lib/links";
+import { videoSources } from "../lib/videoSources";
 import { useApp } from "../lib/store";
 import { displayName } from "../lib/present";
 import type { SniffedStream, StartMode, VideoCapture, VideoSection } from "../lib/types";
@@ -102,6 +104,9 @@ const TOOL_NAMES: Record<string, string> = { ytdlp: "yt-dlp", deno: "Deno", ffmp
 export default function VideoWindow({ id }: { id: string }) {
   const settings = useApp((s) => s.settings);
   const [cap, setCap] = useState<VideoCapture | null>(null);
+  const de = getLanguage() === "de";
+  const [scanning, setScanning] = useState(false);
+  const [streamOnly, setStreamOnly] = useState(false);
   const [probe, setProbe] = useState<VideoProbe | null>(null);
   const [error, setError] = useState("");
   const [choice, setChoice] = useState<string>("");
@@ -144,12 +149,23 @@ export default function VideoWindow({ id }: { id: string }) {
   }, []);
 
   useEffect(() => {
+    let stale = false;
+    setStreamOnly(false);
+    setProbe(null);
+    setError("");
     void (async () => {
       const c = await attempt(api.getVideo(id), t("Could not load the video"));
+      if (stale) return;
       if (!c) return setError(t("This video request is no longer available."));
       setCap(c);
       try {
-        const p = await api.probeVideo(c.pageUrl);
+        const { probe: p, streams } = await videoSources(c, api, v => { if (!stale) setScanning(v); });
+        if (stale) return;
+        if (!p) {
+          setCap({ ...c, streams });
+          setStreamOnly(true);
+          return;
+        }
         setProbe(p);
         if (p.kind === "video") {
           const pref = settings?.video.preferredHeight ?? 1080;
@@ -166,12 +182,13 @@ export default function VideoWindow({ id }: { id: string }) {
           setEntries(new Set(p.entries.map((e) => e.url)));
         }
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e));
+        if (!stale) setError(e instanceof Error ? e.message : String(e));
       }
     })();
+    return () => { stale = true; };
   }, [id, settings?.video.preferredHeight]);
 
-  const choices = probe?.kind === "video" ? probe.choices : PLAYLIST_CHOICES;
+  const choices = probe?.kind === "video" ? probe.choices : probe ? PLAYLIST_CHOICES : [];
   const { video, mp3 } = useMemo(() => splitChoices(choices), [choices]);
   const picked = format === "mp3" ? mp3 : video.find((c) => c.id === choice) ?? video[0];
   const subLangs = useMemo(() => (probe?.kind === "video" ? Object.keys(probe.subtitles ?? {}) : []), [probe]);
@@ -275,7 +292,7 @@ export default function VideoWindow({ id }: { id: string }) {
         <div className="vhead">
           <span className="vthumb" style={probe?.kind === "video" && probe.thumbnail ? { backgroundImage: `url("${probe.thumbnail}")` } : undefined}>
             {probe?.kind === "video" && probe.duration ? <span className="thumb__dur">{formatClock(probe.duration)}</span> : null}
-            {!probe && !error && <span className="vthumb__shimmer" />}
+            {!probe && !streamOnly && !error && <span className="vthumb__shimmer" />}
           </span>
           <div className="vhead__txt">
             <b>{named ?? t("Video")}</b>
@@ -289,10 +306,10 @@ export default function VideoWindow({ id }: { id: string }) {
           </div>
         </div>
 
-        {!probe && !error && (
+        {!probe && !streamOnly && !error && (
           <div className="vloading">
             <Icon name="retry" size={15} className="anim-spin" />{" "}
-            {fetching
+            {scanning ? (de ? "Suche nach eingebetteten Videos …" : "Looking for embedded videos…") : fetching
               ? t("Downloading {tool} for videos… {progress}", {
                   tool: TOOL_NAMES[fetching.tool] ?? fetching.tool,
                   progress: fetching.total ? `${Math.round((fetching.downloaded / fetching.total) * 100)} %` : formatBytes(fetching.downloaded),
@@ -305,7 +322,11 @@ export default function VideoWindow({ id }: { id: string }) {
             <Icon name="warning" size={16} />
             <div>
               <b>{t("Couldn’t read this page’s formats")}</b>
-              <div className="t-small">{error}</div>
+              <div className="t-small">{de ? "Es wurde keine direkt zugängliche Videoquelle gefunden. Lädt der Player erst beim Abspielen, kannst du die Seite mit der GRABONAUT-Erweiterung im Browser prüfen." : "No accessible source was found. If playback loads the video dynamically, try the GRABONAUT browser extension."}</div>
+              <details className="video-error"><summary>{de ? "Technische Details" : "Technical details"}</summary>{error}</details>
+              {cap && /^https?:\/\//i.test(cap.pageUrl) && <button className="btn btn--sm" type="button" onClick={() => void attempt(openUrl(cap.pageUrl))}>
+                {de ? "Im Browser öffnen" : "Open in browser"}
+              </button>}
             </div>
           </div>
         )}
@@ -484,7 +505,7 @@ export default function VideoWindow({ id }: { id: string }) {
           {t("Cancel")}
         </button>
         <span className="spacer" />
-        <div className="split">
+        {probe && <><div className="split">
           <button type="button" className="btn" disabled={!picked || busy} onClick={() => confirm({ type: "later" })}>
             {t("Later")}
           </button>
@@ -513,7 +534,7 @@ export default function VideoWindow({ id }: { id: string }) {
                 : picked
                   ? t("Download {quality} {format}", { quality: quality(picked), format: containerName })
                   : t("Download")}
-        </button>
+        </button></>}
       </footer>
     </WindowFrame>
   );

@@ -6,6 +6,10 @@ grabonaut-native-host.exe müssen neben der App bleiben. Einstellungen,
 Verlauf und Hilfsprogramme liegen im Unterordner data. Fertige Downloads
 liegen im eingestellten Download-Ordner.
 
+Der Linksammler sitzt neben „Neuer Download“. Schalte dort die Überwachung
+ein und kopiere anschließend einen Link pro Zeile. Wähle die gesammelten
+Links aus und übernimm sie als Paket. Beim Beenden wird die Sammlung geleert.
+
 Die Browser-Anbindung ist optional. Öffne in GRABONAUT die Einstellungen
 und wähle unter Browser-Integration „Reparieren“. Damit registrierst du
 den Helfer für dein Windows-Konto. Lade dann die Erweiterung aus dem

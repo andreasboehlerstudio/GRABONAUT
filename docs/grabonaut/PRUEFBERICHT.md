@@ -1,4 +1,13 @@
-# GRABONAUT 1.3.0 für Windows x64
+# GRABONAUT 1.3.1 für Windows x64
+
+Am 3. Dezember 2026 wurden 377 automatisierte Tests für dieses Update erfolgreich ausgeführt. Davon entfallen 137 auf die React-App, 75 auf die Erweiterung, 26 auf die Tauri-Anwendung und 139 auf den Kern mit Integrationstests.
+
+- **Linksammler** · Die Tests decken Deduplizierung, Teilübernahme, Paketnamen, Speichergrenzen, anmeldebezogene Ausschlüsse sowie Ein- und Ausschalten ab. Der Browsertest nutzte Beispieldaten. Die echte Windows-Zwischenablage wurde nicht ausgelesen.
+- **Video** · Ein Test mit einer generischen Watch-Adresse prüft die Weiterleitung zum Videodialog. In den Tests lieferte die statische HTML-Auswertung unter anderem HLS-Quellen. Die angefragte externe Beispielseite war über HTTPS nicht erreichbar. Es wurde kein Live-Download von dieser Seite bestätigt.
+- **DLC** · Lokale Prüfungen mit selbst erstellten verschlüsselten Testdateien, vorhandenem Inhaltsschlüssel, falschem Schlüssel und lesbarem XML. Die Vorschau und die getrennten Freigaben für externe Dienste wurden im Testbrowser bestätigt. Es gab dabei keine externen Anfragen. Für normale verschlüsselte DLC-Dateien ohne Inhaltsschlüssel gibt es keine allgemeine Offline-Entschlüsselung.
+- **Pakete** · Der Release-Build enthält die geprüften Frontend-Dateien. Alle 42 Dateien der entpackten portablen Ausgabe stimmten mit der Paketvorlage überein. Der unsignierte Windows-Installer wurde erstellt und nicht ausgeführt.
+
+## Frühere Prüfungen für 1.3.0
 
 Prüfstand vom 3. Dezember 2026. Die Pakete sind lokale, unsignierte Builds. Der Quellcode basiert auf Prism 1.3.0, Revision `6426801`.
 

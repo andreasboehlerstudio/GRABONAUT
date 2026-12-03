@@ -34,6 +34,15 @@ describe("mixed import routing", () => {
     expect(linkKind(magnet, "video")).toBe("torrent");
     expect(linkKind(ftp, "video")).toBe("file");
   });
+  it("opens watch pages as videos and never confuses file paths or redirect queries", () => {
+    for (const url of ["https://stream.example/watch/1673441", "https://films.test/watch/A-12_3/?lang=de#play"]) {
+      expect(importPlan([url], "links")).toEqual([{ kind: "video", urls: [url] }]);
+      expect(linkKind(url, "container")).toBe("video");
+    }
+    for (const url of ["https://cdn.test/watch/film.zip", "https://cdn.test/a?redirect=/watch/123", "ftp://test/watch/123"]) {
+      expect(linkKind(url, "links")).toBe("file");
+    }
+  });
   it("keeps magnets, FTP and torrent sources out of hoster submissions", () => {
     expect([magnet, file, ftp, torrent].filter(providerEligible)).toEqual([file]);
   });

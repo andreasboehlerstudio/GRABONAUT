@@ -6,7 +6,7 @@ Ein Downloadmanager für Dateien, Video, Audio, Torrents und Linkcontainer. GRAB
 
 *Die Vorschau zeigt simulierte Aufträge. Beim ersten Start ist die Bibliothek leer.*
 
-## Start unter Windows x64
+## Start unter Windows x64 · 1.3.1
 
 - **Setup** installiert GRABONAUT im Benutzerkonto, registriert den Browser-Helfer und bietet die App für Magnet-Links an. Eine Browser-Erweiterung musst du selbst laden.
 - **Portable** entpackst du vollständig in einen beschreibbaren Ordner. Starte dort `grabonaut.exe`. Behalte `portable.txt`, `grabonaut-native-host.exe` und den Ordner `extension`. Die App speichert Einstellungen und Verlauf unter `data`. Fertige Downloads liegen im gewählten Zielverzeichnis.
@@ -25,14 +25,30 @@ Wähle **Neuer Download** oder drücke **Strg+N**. Füge einen oder mehrere Link
 | Hoster | One-Click-Hoster über Real-Debrid, AllDebrid oder Premiumize mit eigenem Zugang und je nach unterstütztem Anbieter. Alternativ lässt sich die Auswahl an JDownloader 2 übergeben. |
 | Sitegrabber | Seiten nach Dateien, verlinkten Medien und Playlists durchsuchen, Ergebnisse filtern und ausgewählte Inhalte laden. Für eine einzelne Videoseite nutze die Medienansicht. Für dynamisch geladene Inhalte steht die Browser-Erweiterung zur Verfügung. |
 
+## Linksammler
+
+![Linksammler mit einer beispielhaften Auswahl](docs/grabonaut/linksammler.png)
+
+1. Klicke neben **Neuer Download** auf **Linksammler** und aktiviere **Zwischenablage überwachen**. In schmalen Fenstern siehst du das Zwischenablage-Symbol. Der Schalter wird gespeichert.
+2. Kopiere danach einzelne Weblinks, Magnet-Links oder Listen mit einem Link je Zeile. Die App sammelt sie auch bei geschlossenem Dialog. Sie berücksichtigt bis zu 200 Links je Kopiervorgang. Die ältesten Einträge weichen, sobald mehr als 500 unterschiedliche Links vorliegen. Die Liste bleibt bis zum Beenden im Arbeitsspeicher.
+3. Öffne den Linksammler erneut, wähle die gewünschten Zeilen und gib bei Bedarf einen Paketnamen ein. **Auswahl übernehmen** übergibt Direktlinks gemeinsam an den Paketdialog. Dort kannst du Zielordner und Startzeit wählen. Videos und Torrents öffnen ihre jeweiligen Dialoge. Übergebene Links verlassen den Sammler bereits beim Öffnen dieser Dialoge. Mit **An Hoster übergeben** öffnest du die Hoster-Auswahl.
+4. Mit **Auswahl entfernen** verwirfst du markierte Links. Die Überwachung schaltest du mit demselben Schalter wieder aus. Bereits gesammelte Einträge bleiben beim Ausschalten erhalten. In den allgemeinen Einstellungen kannst du zusätzlich die Rückfrage deaktivieren. Dann werden kopierte Links direkt in der Downloadliste für später gespeichert.
+
+Die App liest bei ausgeschalteter Überwachung keinen Text im Hintergrund. Bei eingeschalteter Überwachung können auch private Linkadressen erfasst werden. Die App filtert typische Anmelde- und Rücksetzlinks und berücksichtigt unterstützte Vertraulichkeitsmarkierungen. Verwende bei sensiblen Daten den Ausschalter.
+
+## Videoseiten
+
+Eine Adresse nach dem Muster `https://example.org/watch/123` öffnet bei der normalen Linkeingabe den Videodialog. GRABONAUT prüft die öffentliche HTML-Seite auf eingebettete Videos, HLS und DASH. Der statische Suchlauf verwendet keine Anmeldung, lädt keine Skripte und folgt keinen Weiterleitungen. Ohne Ergebnis versucht die App die reguläre Formaterkennung. Wenn Medien erst beim Abspielen entstehen, kann die Browser-Erweiterung sie unter Umständen erkennen. Eine gelistete Quelle garantiert keinen erfolgreichen Download.
+
 ## Verschlüsselte Container
 
 Wähle **Linkimport** und öffne eine DLC-Datei. Entscheide vor der Übergabe, wohin die Datei gehen soll.
 
-1. **JDownloader 2** muss lokal mit Click’n’Load auf Port 9666 laufen. Die DLC-Datei geht nach Bestätigung an den lokalen Linksammler. Die enthaltenen Links bleiben dort. Maximal 8 MiB.
-2. **Premiumize** erhält nach Bestätigung die vollständige Datei. Mit gültigem Zugang können die zurückgegebenen Links in GRABONAUT geprüft werden. Auch CCF und RSDF werden über diesen Weg verarbeitet. Maximal 4 MiB.
+1. **Lokal öffnen** liest unverschlüsseltes DLC-XML und kann unterstützte verschlüsselte Container mit dem passenden, selbst bereitgestellten 16-Byte-Inhaltsschlüssel öffnen. Weder Datei noch Schlüssel gehen dabei an einen Dienst. Ein Archivpasswort ist kein DLC-Inhaltsschlüssel. Bei üblichen verschlüsselten DLC-Dateien allein fehlt der vom [DLC-Dienst](https://jdownloader.org/de/knowledge/wiki/development/dlc-security?s=lng_de) bereitgestellte Schlüssel. Die App versucht dann keine automatische externe Übergabe.
+2. **JDownloader 2** muss lokal mit Click’n’Load auf Port 9666 laufen. Die DLC-Datei geht nach Bestätigung an den lokalen Linksammler. Die enthaltenen Links bleiben dort. Maximal 8 MiB.
+3. **Premiumize** erhält nach Bestätigung die vollständige Datei. Mit gültigem Zugang können die zurückgegebenen Links in GRABONAUT geprüft werden. Auch CCF und RSDF werden über diesen Weg verarbeitet. Maximal 4 MiB.
 
-Eine eigene Offline-Entschlüsselung ist nicht enthalten. Bei normalen JDownloader-Archiven können nur unverschlüsselte Links übernommen werden. Ein Backup stellt keine früheren Downloadstände wieder her.
+Bei normalen JDownloader-Archiven können nur unverschlüsselte Links übernommen werden. Ein Backup stellt keine früheren Downloadstände wieder her.
 
 ## Browser und Datenschutz
 

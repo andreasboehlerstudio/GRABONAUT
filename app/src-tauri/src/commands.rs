@@ -113,7 +113,11 @@ pub async fn batch_from_pattern(core: State<'_, Core>, pattern: String) -> CmdRe
 
 /// Batch from pasted text / a text file: every URL found becomes an entry.
 #[tauri::command]
-pub async fn batch_from_text(core: State<'_, Core>, text: String) -> CmdResult<BatchInfo> {
+pub async fn batch_from_text(
+    core: State<'_, Core>,
+    text: String,
+    title: Option<String>,
+) -> CmdResult<BatchInfo> {
     let entries: Vec<prism_core::events::BatchEntry> = text
         .split_whitespace()
         .filter(|t| t.contains("://") || t.starts_with("magnet:"))
@@ -125,7 +129,9 @@ pub async fn batch_from_text(core: State<'_, Core>, text: String) -> CmdResult<B
     if entries.is_empty() {
         return Err("No addresses found".into());
     }
-    Ok(core.open_batch("Links from text".into(), None, entries))
+    let title = title.as_deref().map(str::trim).filter(|v| !v.is_empty())
+        .unwrap_or("Links from text").chars().filter(|c| !c.is_control()).take(80).collect();
+    Ok(core.open_batch(title, None, entries))
 }
 
 #[tauri::command]
@@ -153,6 +159,12 @@ pub async fn get_video(core: State<'_, Core>, id: String) -> CmdResult<Option<Vi
 #[tauri::command]
 pub async fn open_video_url(core: State<'_, Core>, url: String) -> CmdResult<VideoCapture> {
     Ok(core.open_video(url, None, Vec::new(), None))
+}
+
+/// Scan a single public HTML document without creating a persistent crawl.
+#[tauri::command]
+pub async fn scan_page_media(url: String) -> CmdResult<Vec<prism_core::events::SniffedStream>> {
+    prism_core::grabber::scan_page_media(&url).await.map_err(err)
 }
 
 #[tauri::command]

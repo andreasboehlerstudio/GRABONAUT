@@ -1247,9 +1247,19 @@ impl Core {
                     .monitor
                     .then(|| st.settings.capture.extensions.clone())
             },
-            move |urls| {
+            move |mut urls| {
                 if let Some(inner) = weak2.upgrade() {
-                    let _ = inner.events.send(CoreEvent::ClipboardUrls(urls));
+                    let exclusions = {
+                        let st = inner.state.lock();
+                        if !st.settings.clipboard.monitor {
+                            return;
+                        }
+                        st.settings.capture.excluded_sites.clone()
+                    };
+                    urls.retain(|link| !exclusions.iter().any(|p| capture::site_matches(link, p)));
+                    if !urls.is_empty() {
+                        let _ = inner.events.send(CoreEvent::ClipboardUrls(urls));
+                    }
                 }
             },
         );

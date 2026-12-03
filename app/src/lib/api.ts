@@ -195,8 +195,10 @@ export const api = {
   extractZipFile: (id: string, index: number, dir: string) => invoke<string>("extract_zip_file", { id, index, dir }),
   cancelZipFile: (id: string, index: number) => invoke<void>("cancel_zip_file", { id, index }),
 
+  collectedLinks: () => invoke<string[]>("collected_links"),
+  removeCollectedLinks: (urls: string[]) => invoke<string[]>("remove_collected_links", { urls }),
   batchFromPattern: (pattern: string) => invoke<BatchInfo>("batch_from_pattern", { pattern }),
-  batchFromText: (text: string) => invoke<BatchInfo>("batch_from_text", { text }),
+  batchFromText: (text: string, title?: string) => invoke<BatchInfo>("batch_from_text", { text, title }),
   getBatch: (id: string) => invoke<BatchInfo | null>("get_batch", { id }),
   confirmBatch: (decision: { id: string; urls: string[]; saveDir?: string; mode: StartMode; names?: Record<string, string> }) =>
     invoke<number>("confirm_batch", { decision }),
@@ -204,6 +206,7 @@ export const api = {
 
   getVideo: (id: string) => invoke<VideoCapture | null>("get_video", { id }),
   openVideoUrl: (url: string) => invoke<VideoCapture>("open_video_url", { url }),
+  scanPageMedia: (url: string) => invoke<SniffedStream[]>("scan_page_media", { url }),
   probeVideo: (url: string) => invoke<VideoProbe>("probe_video", { url }),
   confirmVideo: (decision: VideoDecision) => invoke<number>("confirm_video", { decision }),
   /** Whether the video window's file is already in its folder (no folder: the category's). */

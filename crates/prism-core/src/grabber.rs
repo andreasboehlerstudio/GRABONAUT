@@ -187,7 +187,7 @@ fn file_name(url: &Url) -> String {
 
 /// Links found in one HTML document: `(pages to follow, candidate files)`.
 pub fn extract_links(base: &Url, html: &str, include_embedded: bool) -> (Vec<Url>, Vec<Url>) {
-    extract_document(base, html, include_embedded, &mut HashMap::new())
+    extract_document(base, html, include_embedded, &mut HashMap::new(), false)
 }
 
 // A source type or Content-Type can identify a signed media endpoint without
@@ -237,6 +237,7 @@ fn extract_document(
     html: &str,
     include_embedded: bool,
     media_types: &mut HashMap<Url, String>,
+    media_only: bool,
 ) -> (Vec<Url>, Vec<Url>) {
     let doc = Html::parse_document(html);
     // A <base href> changes how relative links resolve.
@@ -253,7 +254,10 @@ fn extract_document(
     let mut embedded = Vec::new();
     let anchors =
         Selector::parse("a[href], area[href], frame[src], iframe[src]").expect("valid selector");
-    for el in doc.select(&anchors) {
+    for el in doc
+        .select(&anchors)
+        .take(if media_only { 0 } else { usize::MAX })
+    {
         let attr = el
             .value()
             .attr("href")
@@ -267,15 +271,25 @@ fn extract_document(
         }
     }
     if include_embedded {
-        let media = Selector::parse(
+        let media = Selector::parse(if media_only {
+            r#"video[src], video[data-src], video[data-hls], video[data-dash],
+               video source[src], video source[data-src], audio[src], audio[data-src],
+               audio source[src], audio source[data-src], meta[property="og:video"],
+               meta[property="og:video:url"], meta[property="og:video:secure_url"],
+               meta[name="twitter:player:stream"], link[rel="preload"][as="video"],
+               link[rel="preload"][as="audio"]"#
+        } else {
             r#"img[src], img[data-src], video[src], video[data-src], audio[src], audio[data-src],
                source[src], source[data-src], embed[src], video[data-hls], video[data-dash],
                meta[property="og:video"], meta[property="og:video:url"],
                meta[property="og:video:secure_url"], meta[name="twitter:player:stream"],
-               link[rel="preload"][as="video"], link[rel="preload"][as="audio"]"#,
-        )
+               link[rel="preload"][as="video"], link[rel="preload"][as="audio"]"#
+        })
         .expect("valid selector");
-        for el in doc.select(&media) {
+        for el in doc
+            .select(&media)
+            .take(if media_only { 512 } else { usize::MAX })
+        {
             let v = el.value();
             for key in [
                 "src",
@@ -304,6 +318,9 @@ fn extract_document(
                 }
             }
         }
+        if media_only {
+            return (links, embedded);
+        }
         let srcset = Selector::parse("img[srcset], source[srcset]").expect("valid selector");
         for el in doc.select(&srcset) {
             for part in el.value().attr("srcset").unwrap_or("").split(',') {
@@ -316,6 +333,337 @@ fn extract_document(
         }
     }
     (links, embedded)
+}
+
+/// Manual fallback for the Video window. No browser, account or grabber project is involved.
+pub async fn scan_page_media(raw: &str) -> anyhow::Result<Vec<crate::events::SniffedStream>> {
+    tokio::time::timeout(Duration::from_secs(20), public_media::scan(raw))
+        .await
+        .map_err(|_| anyhow::anyhow!("The page scan timed out."))?
+}
+
+mod public_media {
+    use super::*;
+    use crate::events::SniffedStream;
+    use anyhow::{Result, bail, ensure};
+    use std::net::{IpAddr, SocketAddr};
+
+    const MAX_HTML: usize = 2 * 1024 * 1024;
+    const MAX_ROBOTS: usize = 512 * 1024;
+    const MAX_RESULTS: usize = 48;
+
+    fn public_ip(ip: IpAddr) -> bool {
+        match ip.to_canonical() {
+            IpAddr::V4(v) => {
+                let [a, b, c, _] = v.octets();
+                !v.is_private()
+                    && !v.is_loopback()
+                    && !v.is_link_local()
+                    && !v.is_documentation()
+                    && a != 0
+                    && a < 224
+                    && !(a == 100 && (64..128).contains(&b))
+                    && !(a == 198 && (b == 18 || b == 19))
+                    && !(a == 192 && ((b == 0 && c == 0) || (b == 88 && c == 99)))
+            }
+            IpAddr::V6(v) => {
+                let [a, b, ..] = v.segments();
+                (0x2000..0x4000).contains(&a)
+                    && a != 0x2002
+                    && a != 0x3fff
+                    && !(a == 0x2001 && (b == 0xdb8 || b < 0x200))
+            }
+        }
+    }
+
+    fn public_url(url: &Url) -> bool {
+        if url.as_str().len() > 8192
+            || !matches!(url.scheme(), "http" | "https")
+            || url.port().is_some()
+            || !url.username().is_empty()
+            || url.password().is_some()
+        {
+            return false;
+        }
+        match url.host() {
+            Some(url::Host::Domain(name)) => {
+                let name = name.trim_end_matches('.');
+                name.contains('.')
+                    && ![".localhost", ".local", ".internal", ".home.arpa", ".lan"]
+                        .iter()
+                        .any(|suffix| name.ends_with(suffix))
+            }
+            Some(url::Host::Ipv4(v)) => public_ip(v.into()),
+            Some(url::Host::Ipv6(v)) => public_ip(v.into()),
+            None => false,
+        }
+    }
+
+    async fn resolve(url: &Url) -> Result<Vec<SocketAddr>> {
+        ensure!(
+            public_url(url),
+            "Only public HTTP and HTTPS URLs are supported."
+        );
+        let port = url.port_or_known_default().unwrap_or(443);
+        let addresses: Vec<_> = match url.host() {
+            Some(url::Host::Domain(host)) => tokio::net::lookup_host((host, port)).await?.collect(),
+            Some(url::Host::Ipv4(ip)) => vec![SocketAddr::new(ip.into(), port)],
+            Some(url::Host::Ipv6(ip)) => vec![SocketAddr::new(ip.into(), port)],
+            None => bail!("Missing hostname."),
+        };
+        ensure!(
+            !addresses.is_empty() && addresses.iter().all(|a| public_ip(a.ip())),
+            "The hostname must resolve to a public address."
+        );
+        Ok(addresses)
+    }
+
+    async fn body(mut response: reqwest::Response, limit: usize) -> Result<String> {
+        let mut bytes = Vec::new();
+        while let Some(chunk) = response.chunk().await? {
+            ensure!(
+                chunk.len() <= limit - bytes.len(),
+                "The page exceeds the scan size limit."
+            );
+            bytes.extend_from_slice(&chunk);
+        }
+        Ok(String::from_utf8_lossy(&bytes).into_owned())
+    }
+
+    // Group consecutive User-agent lines. A specific group takes precedence over
+    // wildcard groups. Within matching groups the longest rule wins, then Allow.
+    fn allowed(robots: &str, path: &str) -> bool {
+        let mut group = 0;
+        let mut in_rules = false;
+        let mut best = [(0, true); 3];
+        let mut specific = false;
+        for line in robots.trim_start_matches('\u{feff}').lines() {
+            let line = line.split('#').next().unwrap_or_default().trim();
+            let Some((key, value)) = line.split_once(':') else {
+                continue;
+            };
+            let value = value.trim();
+            match key.trim().to_ascii_lowercase().as_str() {
+                "user-agent" => {
+                    if in_rules {
+                        group = 0;
+                        in_rules = false;
+                    }
+                    if value.eq_ignore_ascii_case("grabonaut") {
+                        group = 2;
+                        specific = true;
+                    } else if value == "*" {
+                        group = group.max(1);
+                    }
+                }
+                key @ ("allow" | "disallow") => {
+                    in_rules = true;
+                    if group == 0 || value.is_empty() {
+                        continue;
+                    }
+                    // A linear wildcard match, without evaluating page-provided regexes.
+                    let exact = value.ends_with('$');
+                    let rule = value.strip_suffix('$').unwrap_or(value);
+                    let mut parts = rule.split('*').peekable();
+                    let Some(mut rest) = path.strip_prefix(parts.next().unwrap_or("")) else {
+                        continue;
+                    };
+                    let mut matches = true;
+                    while let Some(part) = parts.next() {
+                        if exact && parts.peek().is_none() {
+                            matches = rest.ends_with(part);
+                            rest = "";
+                            break;
+                        }
+                        if let Some((_, after)) = rest.split_once(part) {
+                            rest = after;
+                        } else {
+                            matches = false;
+                            break;
+                        }
+                    }
+                    if matches && (!exact || rest.is_empty()) {
+                        best[group] = best[group].max((rule.len(), key == "allow"));
+                    }
+                }
+                _ => {}
+            }
+        }
+        best[if specific { 2 } else { 1 }].1
+    }
+
+    fn candidates(page: &Url, html: &str) -> Vec<SniffedStream> {
+        let mut types = HashMap::new();
+        let (_, embedded) = extract_document(page, html, true, &mut types, true);
+        let mut seen = HashSet::new();
+        embedded
+            .into_iter()
+            .filter_map(|url| {
+                if !public_url(&url) || !seen.insert(url.clone()) {
+                    return None;
+                }
+                let mime = types.remove(&url);
+                let ext = extension(&url);
+                let format = mime
+                    .as_deref()
+                    .and_then(media_extension)
+                    .map_or(ext.as_str(), |s| s);
+                let kind = match format {
+                    "m3u8" => "hls",
+                    "mpd" => "dash",
+                    "mp4" | "webm" | "mov" | "m4v" | "mkv" | "ogv" | "avi" | "mp3" | "m4a"
+                    | "ogg" | "flac" | "opus" | "wav" => "direct",
+                    _ => return None,
+                };
+                Some(SniffedStream {
+                    label: Some(media_file_name(&url, mime.as_deref())),
+                    url: url.to_string(),
+                    kind: kind.into(),
+                    mime,
+                    size: None,
+                })
+            })
+            .take(MAX_RESULTS)
+            .collect()
+    }
+
+    pub(super) async fn scan(raw: &str) -> Result<Vec<SniffedStream>> {
+        let mut page = Url::parse(raw.trim())?;
+        page.set_fragment(None);
+        let addresses = resolve(&page).await?;
+        // Bind requests to the checked addresses. Never follow a redirect to an
+        // unchecked host or send the request through a system proxy.
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .user_agent("GRABONAUT/1.0")
+            .redirect(reqwest::redirect::Policy::none())
+            .resolve_to_addrs(page.host_str().unwrap_or_default(), &addresses)
+            .timeout(Duration::from_secs(8))
+            .build()?;
+        let robots = client
+            .get(page.join("/robots.txt")?)
+            .send()
+            .await
+            .map_err(|_| anyhow::anyhow!("Could not check robots.txt."))?;
+        match robots.status().as_u16() {
+            404 | 410 => {}
+            200 => {
+                let rules = body(robots, MAX_ROBOTS).await?;
+                let path = &page[url::Position::BeforePath..];
+                let decoded = percent_encoding::percent_decode_str(path).decode_utf8_lossy();
+                ensure!(
+                    !rules.trim_start().starts_with('<')
+                        && allowed(&rules, path)
+                        && (decoded == path || allowed(&rules, &decoded)),
+                    "This site does not permit scanning this page."
+                );
+            }
+            _ => bail!("The site's robots.txt policy could not be verified."),
+        }
+        let response = client
+            .get(page.clone())
+            .send()
+            .await
+            .map_err(|_| anyhow::anyhow!("Could not fetch the public page."))?;
+        ensure!(
+            response.status() == reqwest::StatusCode::OK,
+            "Open the final public page URL without redirects."
+        );
+        let mime = response
+            .headers()
+            .get(CONTENT_TYPE)
+            .and_then(|h| h.to_str().ok())
+            .unwrap_or("")
+            .split(';')
+            .next()
+            .unwrap_or("")
+            .trim()
+            .to_ascii_lowercase();
+        ensure!(
+            matches!(mime.as_str(), "text/html" | "application/xhtml+xml"),
+            "This URL is not an HTML page."
+        );
+        let html = body(response, MAX_HTML).await?;
+        let mut hosts = HashMap::from([(page.host_str().unwrap_or_default().to_owned(), true)]);
+        let mut results = Vec::new();
+        for stream in candidates(&page, &html) {
+            let url = Url::parse(&stream.url)?;
+            let host = url.host_str().unwrap_or_default();
+            if !hosts.contains_key(host) && hosts.len() < 12 {
+                let valid = tokio::time::timeout(Duration::from_secs(2), resolve(&url))
+                    .await
+                    .is_ok_and(|v| v.is_ok());
+                hosts.insert(host.to_owned(), valid);
+            }
+            if hosts.get(host) == Some(&true) {
+                results.push(stream);
+            }
+        }
+        Ok(results)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn public_media_extracts_only_static_html_sources() {
+            let page = Url::parse("https://media.example.org/post").unwrap();
+            let html = r#"<base href="https://cdn.example.org/files/">
+                <video src="clip.mp4#t=4"><source src="clip.mp4"></video>
+                <video><source src="play?id=7&amp;lang=de" type="application/dash+xml"></video>
+                <video data-hls="master.m3u8?seq=2"></video>
+                <a href="other.mp4">link</a><script>let src = "script.mp4";</script>
+                <img src="pic.mp4"><iframe src="embed.mp4"></iframe>
+                <video src="http://127.0.0.1/loop.mp4"></video>
+                <video src="file:///test.mp4"></video><video src="data:text/plain,test.mp4"></video>
+                <video src="not-media.exe"></video>"#;
+            let files = candidates(&page, html);
+            assert_eq!(files.len(), 3);
+            assert_eq!(files[0].kind, "direct");
+            assert_eq!(files[0].url, "https://cdn.example.org/files/clip.mp4");
+            assert_eq!(files[1].kind, "dash");
+            assert!(files[1].url.ends_with("play?id=7&lang=de"));
+            assert_eq!(files[2].kind, "hls");
+            assert_eq!(files[2].size, None);
+            let many = (0..100)
+                .map(|i| format!("<video src='{i}.mp4'></video>"))
+                .collect::<String>();
+            assert_eq!(candidates(&page, &many).len(), MAX_RESULTS);
+        }
+
+        #[test]
+        fn public_media_respects_robot_groups_and_wildcards() {
+            let rules =
+                "User-agent: *\nDisallow: /private\nAllow: /private/open\nDisallow: /*.bin$\n";
+            assert!(!allowed(rules, "/private/file"));
+            assert!(allowed(rules, "/private/open/file"));
+            assert!(!allowed(rules, "/nested/file.bin"));
+            assert!(allowed(rules, "/nested/file.bin/page"));
+            let specific = "User-agent: *\nAllow: /\nUser-agent: Grabonaut\nDisallow: /";
+            assert!(!allowed(specific, "/public"));
+            assert!(allowed("User-agent: other\nDisallow: /", "/public"));
+        }
+
+        #[test]
+        fn public_media_limits_origin_and_protocol() {
+            for raw in [
+                "http://localhost/",
+                "https://x.local/",
+                "http://192.168.0.1/",
+                "http://[::1]/",
+                "http://[::ffff:127.0.0.1]/",
+                "ftp://example.org/file.mp4",
+                "https://example.org:8443/watch",
+                "https://user@example.org/",
+            ] {
+                assert!(!public_url(&Url::parse(raw).unwrap()), "{raw}");
+            }
+            assert!(public_url(
+                &Url::parse("https://www.example.org/video").unwrap()
+            ));
+        }
+    }
 }
 
 /// Run a crawl to completion (or cancellation), streaming events to `tx`.
@@ -482,6 +830,7 @@ pub async fn crawl(
                         &html,
                         config.include_embedded,
                         &mut media_types,
+                        false,
                     );
                     let mut candidates: Vec<Url> = embedded;
                     for link in links {

@@ -2,6 +2,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod collector;
 mod commands;
 mod i18n;
 mod integration;
@@ -94,6 +95,7 @@ fn main() {
             let core = tauri::async_runtime::block_on(Core::start(CoreOptions::default()))
                 .map_err(|e| format!("GRABONAUT failed to start: {e:#}"))?;
             app.manage(core.clone());
+            app.manage(collector::Collector::default());
             tray::create(&handle)?;
             #[cfg(target_os = "macos")]
             mac_menu(&handle)?;
@@ -183,6 +185,8 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            collector::collected_links,
+            collector::remove_collected_links,
             jdownloader::send_to_jdownloader,
             jdownloader::send_links_to_jdownloader,
             providers::resolve_hoster,
@@ -205,6 +209,7 @@ fn main() {
             commands::cancel_batch,
             commands::get_video,
             commands::open_video_url,
+            commands::scan_page_media,
             commands::probe_video,
             commands::confirm_video,
             commands::video_file_exists,
@@ -585,7 +590,11 @@ fn spawn_event_forwarder(app: AppHandle, core: Core) {
                 &mut opened_progress,
                 &mut bursts,
             );
-            let _ = app.emit("core", &event);
+            // Clipboard contents are private to the native collector. The main window
+            // receives a payload-free invalidation and can request a fresh snapshot.
+            if !matches!(event, CoreEvent::ClipboardUrls(_)) {
+                let _ = app.emit("core", &event);
+            }
         }
     });
 }
@@ -831,25 +840,10 @@ fn side_effects(
                         notify("Added to the list", &names.join("\n"));
                     }
                     Ok(_) => {}
-                    Err(e) => tracing::error!("could not add the copied links: {e:#}"),
+                    Err(_) => tracing::error!("could not add the copied links"),
                 }
-            } else if urls.len() == 1 {
-                core.capture(
-                    NewItem {
-                        url: urls[0].clone(),
-                        ..Default::default()
-                    },
-                    CaptureSource::Clipboard,
-                );
             } else {
-                let entries = urls
-                    .iter()
-                    .map(|u| prism_core::events::BatchEntry {
-                        url: u.clone(),
-                        ..Default::default()
-                    })
-                    .collect();
-                core.open_batch("Links from clipboard".into(), None, entries);
+                collector::collect(app, urls);
             }
         }
         CoreEvent::Progress(list) => {

@@ -6,12 +6,16 @@ export type Route = { kind: LinkKind; urls: string[] };
 // Explicit Video accepts any HTTP(S) page supported by yt-dlp.
 const mediaHost = /(?:^|\.)(?:youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|twitch\.tv|tiktok\.com|dailymotion\.com|dai\.ly|soundcloud\.com|mixcloud\.com|bilibili\.com|arte\.tv|ardmediathek\.de|zdf\.de)$/i;
 
+export function watchPage(url: URL): boolean {
+  return /^https?:$/.test(url.protocol) && /^\/watch\/[a-z0-9_-]+\/?$/i.test(url.pathname);
+}
+
 export function linkKind(raw: string, mode: ImportMode): LinkKind {
   const url = new URL(raw);
   if (url.protocol === "magnet:") return "torrent";
   if (!/^https?:$/.test(url.protocol)) return "file";
   if (/\.torrent\/?$/i.test(url.pathname)) return "torrent";
-  if (mode === "video" || mediaHost.test(url.hostname.replace(/\.$/, "")) || /\.(?:m3u8|mpd|ism\/manifest)\/?$/i.test(url.pathname)) return "video";
+  if (mode === "video" || watchPage(url) || mediaHost.test(url.hostname.replace(/\.$/, "")) || /\.(?:m3u8|mpd|ism\/manifest)\/?$/i.test(url.pathname)) return "video";
   return "file";
 }
 

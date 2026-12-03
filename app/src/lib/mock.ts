@@ -180,7 +180,7 @@ const settings: Settings = {
   huggingFace: { endpoint: "", token: "", folder: "" },
   shortcuts: {},
   // The demo bootstrap version: "What's new" opens with ?sheet=whatsnew, or by itself with ?lastseen=1.0.9 (an update).
-  lastSeenVersion: (typeof location === "undefined" ? null : new URLSearchParams(location.search).get("lastseen")) ?? "1.3.0",
+  lastSeenVersion: (typeof location === "undefined" ? null : new URLSearchParams(location.search).get("lastseen")) ?? "1.3.1",
   onboardingDone: typeof location === "undefined" || !new URLSearchParams(location.search).has("onboarding"),
 };
 
@@ -667,7 +667,7 @@ function demoStatistics() {
 
 const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   bootstrap: (): Bootstrap => ({
-    version: "1.3.0",
+    version: "1.3.1",
     items: Object.values(items),
     categories,
     queues,
@@ -747,12 +747,12 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
     const urls = Array.from({ length: Math.min(500, Math.abs(b - a) + 1) }, (_, i) => p.replace(m[0], String(Math.min(a, b) + i).padStart(m[1].length, "0")));
     return storeBatch("Pattern download", urls);
   },
-  batch_from_text: ({ text }) => {
+  batch_from_text: ({ text, title }) => {
     const urls = String(text)
       .split(/\s+/)
       .filter((t) => t.includes("://") || t.startsWith("magnet:"));
     if (!urls.length) throw new Error("No addresses found");
-    return storeBatch("Links from text", urls);
+    return storeBatch(String(title || "Links from text"), urls);
   },
   get_batch: ({ id }) => batches[String(id)] ?? demoBatch,
   confirm_batch: ({ decision }) => {
@@ -1046,6 +1046,9 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   item_details: ({ id }) => details(id as string),
   grabber_projects: () => grabberProjects,
   next_schedule_runs: () => [["night", "2026-10-15 02:00"]],
+  collected_links: () => [],
+  remove_collected_links: () => [],
+  scan_page_media: () => [],
   probe_video: async ({ url }) => {
     await sleep(900);
     if (String(url).includes("list=")) {
@@ -1115,10 +1118,10 @@ const commands: Record<string, (args: Record<string, unknown>) => unknown> = {
   integration_status: () => ({
     hostPath: "C:\\Program Files\\GRABONAUT\\grabonaut-native-host.exe",
     extensionConnected: mockExtSeen > 0,
-    extensionVersion: mockExtSeen > 0 ? (demoParam("oldext") ? "1.0.0" : "1.3.0") : null,
+    extensionVersion: mockExtSeen > 0 ? (demoParam("oldext") ? "1.0.0" : "1.3.1") : null,
     extensionInstallType: mockExtSeen > 0 ? (demoParam("exttype") ?? (mockExtFromStore ? "normal" : "development")) : null,
     extensionOutdated: mockExtSeen > 0 && !!demoParam("oldext") && !["normal", "admin"].includes(demoParam("exttype") ?? ""),
-    appVersion: "1.3.0",
+    appVersion: "1.3.1",
     lastSeen: mockExtSeen || null,
     browsers: (
       [

@@ -10,7 +10,7 @@ import { canPause, canResume, displayName } from "../lib/present";
 import { useApp } from "../lib/store";
 import { attempt, useUi } from "../lib/ui";
 import { win } from "../lib/win";
-import { openImport } from "./Importer";
+import { CollectorButton, openImport } from "./Importer";
 import { Plus, Ellipsis } from "lucide-react";
 import { openMenuAt } from "../components/MenuHost";
 import { getLanguage } from "../lib/i18n";
@@ -74,6 +74,7 @@ export function Toolbar() {
       <button type="button" className="btn btn--primary new-task" onClick={()=>openImport()} data-tip={t("Add a download address")} data-kbd="Ctrl N">
         <Plus size={17} strokeWidth={2.5}/><span>{getLanguage()==="de" ? "Neuer Download" : "New download"}</span>
       </button>
+      <CollectorButton />
       <div className="toolbar__tools" data-tauri-drag-region>
         {selection.length > 0 ? <>
           <IconButton icon="resume" label={t("Resume")} kbd="Space" disabled={!anyResumable} onClick={() => actions.resume(selection)} />
