@@ -1,16 +1,16 @@
-name: Feature request
-description: Suggest an idea for Prism
+name: Funktionswunsch
+description: Schlage eine Verbesserung für GRABONAUT vor.
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What would you like to do?
-      description: Describe the problem or workflow first, then your idea.
+      label: Was möchtest du tun?
+      description: Beschreibe kurz dein Ziel und deine Idee.
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Anything else?
-      description: Other download managers that do this well, mockups, links.
+      label: Weitere Hinweise
+      description: Beispiele, Entwürfe oder öffentliche Links ohne Zugangsdaten.

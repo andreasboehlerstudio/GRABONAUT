@@ -1,38 +1,40 @@
-name: Bug report
-description: Something doesn't work as expected
+name: Fehler melden
+description: Beschreibe ein Problem mit GRABONAUT.
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Thanks for taking the time! Please check the [troubleshooting guide](https://github.com/FortoGraphy/prism-download-manager/blob/main/docs/guide/browser-extension.md#troubleshooting) first.
+      value: |
+        Dieser Bericht ist öffentlich. Entferne persönliche Daten, private Links, Cookies und Zugangsdaten aus Text und Bildern. Bitte lade keine vollständigen Protokolle, Container oder Diagnosearchive hoch.
+        Bei einem Sicherheitsproblem nutze den [vertraulichen Meldeweg](https://github.com/andreasboehlerstudio/GRABONAUT/security/policy).
   - type: textarea
     id: what
     attributes:
-      label: What happened?
-      description: Steps to reproduce, what you expected, what you saw instead. Screenshots help a lot.
+      label: Was ist passiert?
+      description: Welche Schritte führen zum Fehler? Was hast du erwartet und was ist stattdessen passiert?
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Prism version
-      placeholder: "1.0.0 (Settings → About)"
+      label: GRABONAUT-Version und Ausgabe
+      placeholder: "Zum Beispiel 1.3.1, portable Windows-Ausgabe"
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: os
     attributes:
-      label: Operating system
-      options: [Windows 11, Windows 10, macOS (Apple Silicon), macOS (Intel), Ubuntu / Debian, Fedora / RHEL, Arch / other Linux]
+      label: Betriebssystem und Version
+      placeholder: "Zum Beispiel Windows 11"
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: browser
     attributes:
-      label: Browser (if the extension is involved)
-      options: [Not browser related, Chrome, Edge, Brave, Opera, Vivaldi, Chromium, Firefox, Other]
+      label: Browser und Erweiterung
+      description: Falls die Browser-Integration betroffen ist, gib bitte beide Versionen an.
   - type: textarea
     id: diagnostics
     attributes:
-      label: Diagnostics (optional)
-      description: Settings → Advanced → Export diagnostics creates a zip with logs (no passwords, no file contents). Attach it here if you can.
+      label: Bereinigte Fehlermeldung
+      description: Ergänze bei Bedarf den relevanten Ausschnitt ohne Benutzernamen, lokale Pfade oder private Daten.

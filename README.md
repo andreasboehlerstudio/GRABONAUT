@@ -1,8 +1,10 @@
 # GRABONAUT
 
+[Website](https://andreasboehlerstudio.github.io/GRABONAUT/) · [Windows-Downloads](https://github.com/andreasboehlerstudio/GRABONAUT/releases/tag/v1.3.1) · [Linksammler ausprobieren](https://andreasboehlerstudio.github.io/GRABONAUT/#demo)
+
 Ein Downloadmanager für Dateien, Video, Audio, Torrents und Linkcontainer. GRABONAUT ist ein eigenständiger Fork von [Prism Download Manager](https://github.com/FortoGraphy/prism-download-manager) mit eigener App-ID, eigenem Datenverzeichnis, eigener Browser-Erweiterung und einer neuen Oberfläche in Signalorange.
 
-![GRABONAUT mit Beispieldaten, dunkles Design](docs/grabonaut/dashboard.png)
+![GRABONAUT mit Beispieldaten, dunkles Design](website/assets/dashboard.png)
 
 *Die Vorschau zeigt simulierte Aufträge. Beim ersten Start ist die Bibliothek leer.*
 
@@ -10,7 +12,7 @@ Ein Downloadmanager für Dateien, Video, Audio, Torrents und Linkcontainer. GRAB
 
 - **Setup** installiert GRABONAUT im Benutzerkonto, registriert den Browser-Helfer und bietet die App für Magnet-Links an. Eine Browser-Erweiterung musst du selbst laden.
 - **Portable** entpackst du vollständig in einen beschreibbaren Ordner. Starte dort `grabonaut.exe`. Behalte `portable.txt`, `grabonaut-native-host.exe` und den Ordner `extension`. Die App speichert Einstellungen und Verlauf unter `data`. Fertige Downloads liegen im gewählten Zielverzeichnis.
-- Die Windows-App benötigt die Microsoft Edge WebView2 Runtime. Die lokalen Testpakete haben keine Codesignatur. Die App aktualisiert sich nicht über die Veröffentlichungen von Prism.
+- Die Windows-App benötigt die Microsoft Edge WebView2 Runtime. Setup und Portable sind nicht digital signiert. Die App aktualisiert sich nicht über die Veröffentlichungen von Prism.
 
 ## Der erste Download
 
@@ -60,6 +62,10 @@ Die Browser-Erweiterung liegt im Paket unter `extension`. Öffne **Einstellungen
 - Die Zwischenablageüberwachung, der Windows-Autostart und das automatische Vorladen von Videowerkzeugen sind anfangs ausgeschaltet. Anbieter-Schlüssel werden für die aktuelle Übergabe verwendet und nicht in den App-Einstellungen gespeichert. Aufgelöste Download-URLs können persönliche Zugangsparameter enthalten. Behandle Verlauf, Exporte und Protokolle vertraulich.
 
 Nutze Quellen nur mit den erforderlichen Rechten und beachte die Bedingungen der jeweiligen Dienste. GRABONAUT entfernt keinen DRM-Schutz. Verfügbarkeit, Kontingente und unterstützte Formate hängen von der Quelle und dem jeweiligen Dienst ab.
+
+## Website
+
+Die [GRABONAUT-Website](https://andreasboehlerstudio.github.io/GRABONAUT/) liegt unter `website/`. Zur Vorschau genügt es, `website/index.html` im Browser zu öffnen. GitHub Pages liefert das Stammverzeichnis des Branches `gh-pages` aus. Nach dem Commit der Website auf `main` veröffentlicht `git subtree push --prefix=website origin gh-pages` ausschließlich diesen Ordner.
 
 ## Projekt und Lizenz
 

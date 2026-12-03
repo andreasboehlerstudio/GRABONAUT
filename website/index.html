@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07080b">
+  <title>GRABONAUT – Open-Source-Downloadmanager für Windows</title>
+  <meta name="description" content="Sammle Links, plane Downloads und verwalte Videos, Torrents und Hoster in einer Windows-App. Kostenloser, unabhängiger Fork von Prism Download Manager.">
+  <link rel="canonical" href="https://andreasboehlerstudio.github.io/GRABONAUT/">
+  <meta property="og:title" content="GRABONAUT · Alle Downloads. Ein Cockpit.">
+  <meta property="og:description" content="Der freie Downloadmanager für Windows mit Linksammler, Sitegrabber und BitTorrent.">
+  <meta property="og:image" content="https://andreasboehlerstudio.github.io/GRABONAUT/assets/social.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://andreasboehlerstudio.github.io/GRABONAUT/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/mars.webp" as="image">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="start">
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <header>
+    <div class="wrap navrow">
+      <a class="wordmark" href="#start" aria-label="GRABONAUT Startseite"><img width="36" height="36" src="assets/logo.svg" alt=""><span>GRABO<em>NAUT</em></span></a>
+      <nav id="navigation" aria-label="Hauptnavigation">
+        <a href="#features">Funktionen</a><a href="#demo">Live-Demo</a><a href="#downloads">Downloads</a><a href="#faq">FAQ</a>
+      </nav>
+      <div class="navtools">
+        <a class="git" href="https://github.com/andreasboehlerstudio/GRABONAUT" aria-label="GRABONAUT auf GitHub"><svg class="ico solid" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.85c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+        <a class="btn small primary" href="#downloads">Download</a>
+        <button type="button" id="menubtn" class="iconbtn" aria-label="Menü öffnen" aria-controls="navigation" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="inhalt">
+    <section class="mast" aria-labelledby="title">
+      <div class="scene"><img src="assets/mars.webp" alt="" fetchpriority="high" width="1942" height="809"></div>
+      <div class="wrap intro">
+        <a class="release" href="https://github.com/andreasboehlerstudio/GRABONAUT/releases/tag/v1.3.1"><b>v1.3.1</b> Open Source <span>·</span> Windows x64</a>
+        <h1 id="title">Alle Downloads.<br><em>Ein Cockpit.</em></h1>
+        <p>GRABONAUT bündelt Dateien, Videos und Torrents in einem Downloadmanager. Sammle Links, schnüre Pakete und bestimme, wann sie starten.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="https://github.com/andreasboehlerstudio/GRABONAUT/releases/download/v1.3.1/GRABONAUT-1.3.1-Windows-x64-Setup.exe"><svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1h10.4v10.4H1zm11.6 0H23v10.4H12.6zM1 12.6h10.4V23H1zm11.6 0H23V23H12.6z"/></svg>Für Windows laden</a>
+          <a class="btn outline" href="#demo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>Demo testen</a>
+        </div>
+        <div class="subline"><span>Kostenlos</span><a href="https://github.com/FortoGraphy/prism-download-manager">Fork von Prism</a><a href="https://github.com/andreasboehlerstudio/GRABONAUT/releases/download/v1.3.1/GRABONAUT-1.3.1-Windows-x64-Portable.zip">Portable ZIP</a></div>
+      </div>
+    </section>
+    <figure class="wrap showcase" aria-label="GRABONAUT in der Desktopansicht">
+      <button class="product" id="zoom" aria-label="App-Vorschau vergrößern" aria-haspopup="dialog">
+        <img id="preview" width="1350" height="820" src="assets/dashboard.png" alt="GRABONAUT mit Downloadrate, Warteschlangen und dem Fortschritt einzelner Dateien im dunklen Design">
+        <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></svg></span>
+      </button>
+      <figcaption>
+        <span>GRABONAUT 1.3.1 <span class="muted">· Beispieldaten</span></span>
+        <div class="modes" role="group" aria-label="Design der Vorschau">
+          <button data-mode="dark" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg>Dunkel</button>
+          <button data-mode="light" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>Hell</button>
+        </div>
+      </figcaption>
+    </figure>
+    <dialog id="imageview" aria-label="Vergrößerte App-Vorschau"><button class="iconbtn" id="dismiss" aria-label="Vorschau schließen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button><img width="1350" height="820" alt="GRABONAUT Desktop in Großansicht"></dialog>
+
+    <section class="wrap demo section" id="demo">
+      <div class="story">
+        <div class="kicker">Linksammler</div>
+        <h2>Mehrere Links.<br><em>Ein Paket.</em></h2>
+        <p>Aktiviere den Linksammler in der App und kopiere Adressen einzeln oder als ganze Liste. GRABONAUT sortiert doppelte Links aus. Du wählst, was ins Paket kommt.</p>
+        <p class="hint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg><span>Diese Demo nutzt nur Beispieldaten. Sie liest deine Zwischenablage nicht und lädt keine Dateien herunter.</span></p>
+      </div>
+      <div class="sampler">
+        <div class="samplehead"><strong><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>Linksammler</strong><button class="reset" id="reset"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>Neu starten</button></div>
+        <div id="selection">
+          <label class="packtitle">Paketname<input id="packname" type="text" value="Mars-Expedition" maxlength="52" autocomplete="off"></label>
+          <div class="links-demo">
+            <label><input type="checkbox" checked data-size="128"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M8 12v-1"></path><path d="M8 18v-2"></path><path d="M8 7V6"></path><circle cx="8" cy="20" r="2"></circle></svg><span>Mars-Fotos.zip</span><small>128 MB</small></label>
+            <label><input type="checkbox" checked data-size="412"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M15.033 13.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56v-4.704a.645.645 0 0 1 .967-.56z"></path></svg><span>Landung.mp4</span><small>412 MB</small></label>
+            <label><input type="checkbox" checked data-size="6"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg><span>Flugbericht.pdf</span><small>6 MB</small></label>
+          </div>
+          <div class="samplefoot"><output id="total" aria-live="polite">3 Dateien · 546 MB</output><button id="pack" class="btn primary small">Paket erstellen</button></div>
+        </div>
+        <div id="result" hidden>
+          <div class="package"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-9"></path><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.66 1.66 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"></path><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"></path><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.64 1.64 0 0 0 1.63 0z"></path></svg><div><strong id="pkg-title"></strong><p id="pkg-meta"></p></div></div>
+          <ul id="contents"></ul>
+          <div class="samplefoot"><span class="ok" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>Paket erstellt</span><button class="btn outline small" id="revise">Auswahl ändern</button></div>
+        </div>
+        <noscript>Für die interaktive Demo benötigst du JavaScript.</noscript>
+      </div>
+    </section>
+
+    <section id="features" class="features section">
+      <div class="wrap">
+        <div class="kicker">Funktionen</div>
+        <h2>Was möchtest du laden?</h2>
+        <div class="capabilities">
+          <article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg><h3>Dateien &amp; Archive</h3><p>Nutze bis zu 32 Verbindungen pro Datei. Unterbrochene Downloads lassen sich fortsetzen, wenn der Server das unterstützt.</p></article>
+          <article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z"></path><path d="M12 17v4"></path><path d="M8 21h8"></path><rect x="2" y="3" width="20" height="14" rx="2"></rect></svg><h3>Video &amp; Audio</h3><p>Wähle Bildqualität oder Audiospur bei unterstützten YouTube-Videos. Öffne HLS- und DASH-Streams direkt in der App.</p></article>
+          <article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 15 4 4"></path><path d="M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z"></path><path d="m5 8 4 4"></path></svg><h3>Torrents &amp; Magnets</h3><p>Öffne eine Torrent-Datei oder füge einen Magnet-Link ein. Vor dem Start wählst du die Dateien aus, die du brauchst.</p></article>
+          <article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg><h3>Sitegrabber</h3><p>Durchsuche öffentliche Seiten nach Bildern, Dokumenten und eingebetteten Medien. Filtere die Treffer vor dem Download.</p></article>
+          <article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8"></path><path d="M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"></path><path d="m9 18 3 3 3-3"></path></svg><h3>Hoster &amp; Linklisten</h3><p>Importiere JDownloader-Listen und Linkcontainer. Für Hoster stehen Real-Debrid, AllDebrid und Premiumize mit eigenem Zugang bereit.</p></article>
+          <article><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg><h3>Zeitplan &amp; Tempo</h3><p>Lege große Pakete in die Nachtwarteschlange. Begrenze tagsüber das Tempo, damit genug Bandbreite für andere Aufgaben bleibt.</p></article>
+        </div>
+        <div class="extension"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"></path></svg><div><h3>Aus dem Browser direkt in die App</h3><p>Die mitgelieferten Erweiterungen für Chromium und Firefox übergeben Links und erkannte Medien an GRABONAUT.</p></div><a href="https://github.com/andreasboehlerstudio/GRABONAUT#browser-und-datenschutz" class="btn outline small">Einrichtung ansehen</a></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="downloads">
+      <div class="kicker">Windows x64 · Version 1.3.1</div>
+      <h2>GRABONAUT herunterladen</h2>
+      <div class="builds">
+        <article>
+          <div class="buildtitle"><svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 1h10.4v10.4H1zm11.6 0H23v10.4H12.6zM1 12.6h10.4V23H1zm11.6 0H23V23H12.6z"/></svg><h3>Windows-Setup</h3></div>
+          <p>Installiert GRABONAUT für dein Benutzerkonto und richtet den lokalen Browser-Helfer ein.</p>
+          <a class="btn primary" href="https://github.com/andreasboehlerstudio/GRABONAUT/releases/download/v1.3.1/GRABONAUT-1.3.1-Windows-x64-Setup.exe">Setup laden <span>EXE · 12,2 MiB</span></a>
+        </article>
+        <article>
+          <div class="buildtitle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M8 12v-1"></path><path d="M8 18v-2"></path><path d="M8 7V6"></path><circle cx="8" cy="20" r="2"></circle></svg><h3>Portable Version</h3></div>
+          <p>Entpacke das vollständige Archiv in einen beschreibbaren Ordner und starte <code>grabonaut.exe</code>.</p>
+          <a class="btn outline" href="https://github.com/andreasboehlerstudio/GRABONAUT/releases/download/v1.3.1/GRABONAUT-1.3.1-Windows-x64-Portable.zip">Portable laden <span>ZIP · 16,9 MiB</span></a>
+        </article>
+      </div>
+      <div class="releaseinfo"><p>Beide Pakete sind unsigniert. Windows kann einen Warnhinweis anzeigen. Die App benötigt Microsoft Edge WebView2.</p>
+        <div><a href="https://github.com/andreasboehlerstudio/GRABONAUT/releases/download/v1.3.1/GRABONAUT-1.3.1-SHA256SUMS.txt">SHA-256-Prüfsummen</a><a href="https://github.com/andreasboehlerstudio/GRABONAUT/releases/tag/v1.3.1">Release-Details</a><a href="https://github.com/andreasboehlerstudio/GRABONAUT/releases/download/v1.3.1/GRABONAUT-1.3.1-Quellcode.zip">Quellcode</a></div>
+      </div>
+    </section>
+
+    <section class="wrap section questions" id="faq">
+      <div><div class="kicker">FAQ</div><h2>Häufige Fragen</h2></div>
+      <div class="answers">
+        <details><summary>Ist GRABONAUT kostenlos?</summary><p>Ja. Der Downloadmanager steht unter der <a href="https://github.com/andreasboehlerstudio/GRABONAUT/blob/main/LICENSE">MIT-Lizenz</a>. Für einzelne externe Hoster können eigene Konten und Gebühren nötig sein.</p></details>
+        <details><summary>Wie funktioniert der Linksammler?</summary><p>Öffne „Linksammler“ und aktiviere „Zwischenablage überwachen“. Kopiere dann einen Link pro Zeile. Der Sammler hält bis zu 500 unterschiedliche Links im Arbeitsspeicher. Mit „Auswahl übernehmen“ öffnest du den Paketdialog für Direktlinks. Videos und Torrents haben eigene Dialoge.</p></details>
+        <details><summary>Kann ich DLC-Dateien lokal öffnen?</summary><p>Lesbares DLC-XML kannst du direkt importieren. Für verschlüsselte DLC-Dateien brauchst du lokal den passenden Inhaltsschlüssel. Die Datei allein reicht meist nicht aus. Nach deiner Bestätigung kann Premiumize die Links an GRABONAUT zurückgeben oder JDownloader 2 den Container in seinen eigenen Linksammler übernehmen.</p></details>
+        <details><summary>Funktioniert jede Videoseite?</summary><p>Die Erkennung hängt von der Seite, dem Player und den verfügbaren Formaten ab. GRABONAUT lädt bei Bedarf Werkzeuge wie yt-dlp und FFmpeg. Die App entfernt keinen DRM-Schutz. Lade nur Inhalte herunter, die du speichern darfst.</p></details>
+        <details><summary>Was hat GRABONAUT mit Prism zu tun?</summary><p>GRABONAUT ist ein eigenständiger Fork von <a href="https://github.com/FortoGraphy/prism-download-manager">Prism Download Manager</a> von Jan Sechovec und den Prism-Mitwirkenden. Auf dieser Grundlage entstanden die neue Oberfläche, der Linksammler und die erweiterten Importwege. Beide Projekte werden getrennt veröffentlicht.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap bottom">
+      <div><a class="wordmark" href="#start"><img width="32" height="32" src="assets/logo.svg" alt=""><span>GRABO<em>NAUT</em></span></a>
+      <p>Ein unabhängiger Fork von <a href="https://github.com/FortoGraphy/prism-download-manager">Prism Download Manager</a><br>von Jan Sechovec und den Prism-Mitwirkenden.</p></div>
+      <div class="footlinks"><a href="https://github.com/andreasboehlerstudio/GRABONAUT">GitHub</a><a href="https://github.com/andreasboehlerstudio/GRABONAUT#readme">Anleitung</a><a href="https://github.com/andreasboehlerstudio/GRABONAUT/issues">Feedback</a><a href="https://github.com/andreasboehlerstudio/GRABONAUT/blob/main/LICENSE">MIT-Lizenz</a><a href="https://github.com/andreasboehlerstudio/GRABONAUT/blob/main/THIRD_PARTY.md">Drittanbieter</a></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <title>GRABONAUT</title>
+  <defs>
+    <linearGradient id="shell" x2=".32" y2="1"><stop stop-color="#fff"/><stop offset=".7" stop-color="#f1f2ef"/><stop offset="1" stop-color="#b0bdc6"/></linearGradient>
+    <linearGradient id="visor" x2=".3" y2="1"><stop stop-color="#3d4853"/><stop offset=".55" stop-color="#151b24"/><stop offset="1" stop-color="#090d13"/></linearGradient>
+    <linearGradient id="tile" x1=".2" x2=".8" y2="1"><stop stop-color="#ff843a"/><stop offset="1" stop-color="#ff500b"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="126" height="126" rx="31" fill="url(#tile)"/>
+  <path d="M39 99q25 10 50 0l2 9q-27 10-54 0Z" fill="#151a21"/>
+  <rect x="12" y="54" width="104" height="31" rx="9" fill="#171d23"/>
+  <path d="M19 64C19 32 36 15 64 15s45 17 45 49v8c0 24-17 34-45 34S19 96 19 72Z" stroke="#171c23" stroke-width="4" fill="url(#shell)"/>
+  <path d="M55 17h18l-2 12H57Z" fill="#ff641e"/>
+  <path d="M27 65c0-22 14-29 37-29s37 7 37 29c0 21-13 29-37 29s-37-8-37-29Z" fill="url(#visor)" stroke="#0c1118" stroke-width="4"/>
+  <path d="M33 62q0-20 25-20c-10 2-20 8-25 20Z" fill="#d0deea"/>
+  <path d="M58.5 47h11v19h11.8L64 83 46.7 66h11.8Z" fill="#ff732d"/>
+  <path d="M86 85l6-6m-1 7 4-4" stroke="#65727e" stroke-linecap="round" stroke-width="1.6"/>
+  <rect x="54" y="97" width="20" height="4" rx="2" fill="#515966"/>
+</svg>

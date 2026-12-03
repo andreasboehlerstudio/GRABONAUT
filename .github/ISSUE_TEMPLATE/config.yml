@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Questions & ideas
-    url: https://github.com/FortoGraphy/prism-download-manager/discussions
-    about: Ask and discuss in GitHub Discussions.
+  - name: Sicherheitsproblem vertraulich melden
+    url: https://github.com/andreasboehlerstudio/GRABONAUT/security/policy
+    about: Hier findest du den privaten Meldeweg und eine Alternative, falls er nicht verfügbar ist.
+  - name: GRABONAUT einrichten und verwenden
+    url: https://github.com/andreasboehlerstudio/GRABONAUT#readme
+    about: Hilfe zu Browser-Erweiterung, Linksammler, Videoseiten und Containern.
