@@ -16,7 +16,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Test actual clipboard monitoring with synthetic links
-        run: cargo test --locked -p prism-core --lib clipboard::tests:: -- --include-ignored --test-threads=1
+        run: |
+          cargo test --locked -p prism-core --lib clipboard::tests:: -- --include-ignored --test-threads=1
 
   packages:
     runs-on: windows-2025
