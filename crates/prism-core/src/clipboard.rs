@@ -296,6 +296,64 @@ impl Drop for ClipboardMonitor {
 mod tests {
     use super::*;
 
+    /// This test replaces clipboard contents. Never run it on a developer desktop.
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "requires a disposable GitHub-hosted Windows runner"]
+    fn windows_clipboard_round_trip() {
+        use std::sync::mpsc;
+        assert_eq!(std::env::var("GITHUB_ACTIONS").as_deref(), Ok("true"));
+        assert_eq!(
+            std::env::var("RUNNER_ENVIRONMENT").as_deref(),
+            Ok("github-hosted")
+        );
+
+        let mut writer = arboard::Clipboard::new().expect("test clipboard");
+        writer.set_text("https://files.example/stale.zip").unwrap();
+        let enabled = Arc::new(AtomicBool::new(false));
+        let toggle = enabled.clone();
+        let (tx, rx) = mpsc::channel();
+        let (poll, ticks) = mpsc::channel();
+        let _monitor = ClipboardMonitor::spawn(
+            move || {
+                let on = toggle.load(Ordering::SeqCst);
+                let _ = poll.send(on);
+                on.then(Vec::new)
+            },
+            move |links| {
+                let _ = tx.send(links);
+            },
+        );
+        let wait = Duration::from_secs(5);
+        let quiet = || {
+            assert!(matches!(
+                rx.recv_timeout(Duration::from_millis(850)),
+                Err(mpsc::RecvTimeoutError::Timeout)
+            ))
+        };
+        assert!(!ticks.recv_timeout(wait).unwrap());
+        enabled.store(true, Ordering::SeqCst);
+        while !ticks.recv_timeout(wait).unwrap() {}
+        quiet(); // the copy from before opt-in must not be imported
+
+        let a = "https://files.example/part1.zip";
+        let b = "https://files.example/part2.zip";
+        writer.set_text(format!("{a}\r\n{b}\r\n{a}")).unwrap();
+        assert_eq!(rx.recv_timeout(wait).unwrap(), [a, b]);
+        quiet(); // no repeated events for the same clipboard revision
+        let hls = "https://media.example/video.m3u8";
+        writer.set_text(hls).unwrap();
+        assert_eq!(rx.recv_timeout(wait).unwrap(), [hls]);
+        writer.set_text("ordinary text").unwrap();
+        quiet();
+        enabled.store(false, Ordering::SeqCst);
+        while ticks.recv_timeout(wait).unwrap() {}
+        writer
+            .set_text("https://files.example/disabled.zip")
+            .unwrap();
+        quiet();
+    }
+
     #[test]
     fn accepts_explicit_lists_in_order_and_preserves_urls() {
         let expected = [

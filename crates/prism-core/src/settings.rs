@@ -512,6 +512,8 @@ pub struct Clipboard {
     pub monitor: bool,
     /// Ask before adding (`true`) or add silently into the capture dialog flow.
     pub ask: bool,
+    /// Show a short, count-only popup after accepting clipboard links.
+    pub show_notice: bool,
 }
 
 impl Default for Clipboard {
@@ -519,6 +521,7 @@ impl Default for Clipboard {
         Self {
             monitor: false,
             ask: true,
+            show_notice: true,
         }
     }
 }

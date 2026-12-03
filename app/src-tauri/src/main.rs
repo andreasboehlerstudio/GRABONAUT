@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod collector;
+mod collector_notice;
 mod commands;
 mod i18n;
 mod integration;
@@ -96,6 +97,7 @@ fn main() {
                 .map_err(|e| format!("GRABONAUT failed to start: {e:#}"))?;
             app.manage(core.clone());
             app.manage(collector::Collector::default());
+            app.manage(collector_notice::Notices::start(handle.clone()));
             tray::create(&handle)?;
             #[cfg(target_os = "macos")]
             mac_menu(&handle)?;
@@ -828,22 +830,20 @@ fn side_effects(
             tauri::async_runtime::spawn(async move { quit(&app).await });
         }
         CoreEvent::ClipboardUrls(urls) if settings.clipboard.monitor => {
-            if !settings.clipboard.ask {
-                // Quietly into the list ("Download later"), with a notification instead of a window.
-                match core.add_copied_links(urls) {
-                    Ok(items) if !items.is_empty() => {
-                        let mut names: Vec<&str> =
-                            items.iter().take(3).map(|i| i.file_name.as_str()).collect();
-                        if items.len() > 3 {
-                            names.push("…");
-                        }
-                        notify("Added to the list", &names.join("\n"));
-                    }
-                    Ok(_) => {}
-                    Err(_) => tracing::error!("could not add the copied links"),
-                }
+            let added = if settings.clipboard.ask {
+                collector::collect(app, urls)
             } else {
-                collector::collect(app, urls);
+                match core.add_copied_links(urls) {
+                    Ok(items) => items.len(),
+                    Err(_) => {
+                        tracing::error!("could not add the copied links");
+                        0
+                    }
+                }
+            };
+            if settings.clipboard.show_notice && added > 0 {
+                app.state::<collector_notice::Notices>()
+                    .show(added, settings.clipboard.ask);
             }
         }
         CoreEvent::Progress(list) => {

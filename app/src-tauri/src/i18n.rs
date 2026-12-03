@@ -16,6 +16,10 @@ pub fn set_language(code: &str) -> bool {
     true
 }
 
+pub fn is_german() -> bool {
+    *LANGUAGE.read().unwrap_or_else(|e| e.into_inner()) == "de"
+}
+
 /// `key` (the English text) in the UI language, with `{name}` placeholders filled in.
 pub fn tr(key: &str, vars: &[(&str, &str)]) -> String {
     let lang = LANGUAGE.read().unwrap_or_else(|e| e.into_inner()).clone();

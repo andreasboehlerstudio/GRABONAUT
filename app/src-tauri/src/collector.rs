@@ -9,9 +9,9 @@ const CAPACITY: usize = 500;
 pub struct Collector(Mutex<VecDeque<String>>);
 
 impl Collector {
-    fn append(&self, urls: &[String]) -> bool {
+    fn append(&self, urls: &[String]) -> usize {
         let mut links = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        let mut changed = false;
+        let mut added = 0;
         for url in urls {
             if links.contains(url) {
                 continue;
@@ -20,9 +20,9 @@ impl Collector {
                 links.pop_front();
             }
             links.push_back(url.clone());
-            changed = true;
+            added += 1;
         }
-        changed
+        added
     }
 
     fn snapshot(&self) -> Vec<String> {
@@ -43,11 +43,13 @@ impl Collector {
     }
 }
 
-pub fn collect(app: &AppHandle, urls: &[String]) {
-    if app.state::<Collector>().append(urls) {
+pub fn collect(app: &AppHandle, urls: &[String]) -> usize {
+    let added = app.state::<Collector>().append(urls);
+    if added > 0 {
         // No URLs in events. A recreated main window requests the latest snapshot.
         let _ = app.emit_to("main", "collector-changed", ());
     }
+    added
 }
 
 fn main_only(label: &str) -> Result<(), String> {
@@ -90,8 +92,8 @@ mod tests {
         let queue = Collector::default();
         let a = String::from("https://files.example/item?a=1");
         let b = String::from("https://files.example/item?a=2");
-        assert!(queue.append(&[a.clone(), b.clone(), a.clone()]));
-        assert!(!queue.append(std::slice::from_ref(&a)));
+        assert_eq!(queue.append(&[a.clone(), b.clone(), a.clone()]), 2);
+        assert_eq!(queue.append(std::slice::from_ref(&a)), 0);
         assert_eq!(queue.snapshot(), [a.clone(), b.clone()]);
         assert_eq!(queue.remove(vec![a.clone()]), (vec![b.clone()], true));
         assert_eq!(queue.remove(vec![a]), (vec![b], false));
@@ -108,7 +110,7 @@ mod tests {
         let snapshot = queue.snapshot();
         assert_eq!(snapshot, all[1..]);
         let next = String::from("https://files.example/next");
-        queue.append(std::slice::from_ref(&next));
+        assert_eq!(queue.append(std::slice::from_ref(&next)), 1);
         assert_eq!(queue.remove(snapshot), (vec![next], true));
         assert_eq!(queue.remove(queue.snapshot()), (Vec::new(), true));
         assert!(queue.snapshot().is_empty());

@@ -308,7 +308,7 @@ export interface Settings {
     customFailed: string;
     customQueue: string;
   };
-  clipboard: { monitor: boolean; ask: boolean };
+  clipboard: { monitor: boolean; ask: boolean; showNotice: boolean };
   /** AI agents (MCP) and scripts may control Prism (#232); missing in settings from before 1.3.0. */
   automation?: { enabled: boolean };
   grabber: { defaultDepth: number; maxPages: number; concurrentRequests: number; respectRobots: boolean };

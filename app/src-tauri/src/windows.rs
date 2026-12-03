@@ -391,7 +391,7 @@ fn bring_app_forward(app: &AppHandle, kind: &str) {
     let _ = (app, kind);
 }
 
-fn place_bottom_right(window: &WebviewWindow, higher: bool) {
+pub(crate) fn place_bottom_right(window: &WebviewWindow, higher: bool) {
     if let (Ok(Some(monitor)), Ok(size)) = (window.current_monitor(), window.outer_size()) {
         let area = monitor.work_area();
         let margin = (24.0 * monitor.scale_factor()) as i32;

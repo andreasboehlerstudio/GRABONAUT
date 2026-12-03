@@ -436,6 +436,14 @@ function ImportDialog({ request }: { request: Request }) {
                 await patchSettings({ clipboard: v ? { monitor: true, ask: true } : { monitor: false } });
               })} />
           </div>
+          {clipboard?.monitor && <div className="collect-toggle">
+            <div><strong>{say("Meldung bei neuen Links", "Notify about new links")}</strong>
+              <small>{say("Zeigt für vier Sekunden nur die Anzahl, auch wenn GRABONAUT im Hintergrund läuft.", "Show the count only for four seconds, even in the background.")}</small></div>
+            <Switch label={say("Meldung bei neuen Links", "Notify about new links")} checked={clipboard.showNotice} disabled={!!busy}
+              onChange={v => void run(say("Speichere …", "Saving…"), async () => {
+                await patchSettings({ clipboard: { showNotice: v } });
+              })} />
+          </div>}
           <p className="imp-help">{say("Die letzten 500 unterschiedlichen Links bleiben bis zum Beenden im Arbeitsspeicher. Erst nach deiner Auswahl öffnet sich der passende Download-Dialog.", "The last 500 unique links stay in memory until you quit. Review the selection before opening the download dialog.")}</p>
           {collected.error && <div role="alert" className="imp-feedback">{say("Linksammler nicht erreichbar.", "Link collector unavailable.")}</div>}
           {!links.length ? <div className="collect-empty"><ClipboardPaste size={24} /><strong>{say("Noch keine Links gesammelt", "No links collected yet")}</strong></div>
