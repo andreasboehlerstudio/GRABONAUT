@@ -28,7 +28,11 @@ header{position:sticky;z-index:10;top:0;background:#060709ed;backdrop-filter:blu
 nav{gap:clamp(1.1rem,2.65vw,2.55rem)}
 nav a,.git,.footlinks a{font-weight:650;font-size:.925rem;color:#c6c8ce}
 nav a:hover,.git:hover,.footlinks a:hover,.reset:hover,.release:hover{color:var(--hot)}
-.navtools{gap:1.55rem}
+.navtools{gap:14px}
+.donate{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;min-width:41px;min-height:41px;font-weight:750;font-size:.915rem;letter-spacing:-.02em;border-radius:8px;color:#ff914e;background:#ff6b2010;border:1px solid #ff6b2066}
+.donate .ico{width:17px;height:17px;fill:currentColor;stroke-width:1.4}
+.donate:hover,.donate:focus-visible{background:#ff6b2026;border-color:var(--hot);color:#ffad7e}
+.navtools .git{margin-right:6px}
 .git{gap:9px;color:white}
 .git svg{height:21px;width:21px}
 .btn{font-weight:800;min-height:54px;padding:0 24px;justify-content:center;gap:12px;border-radius:10px;font-size:1rem;letter-spacing:-.025em;line-height:1.25;border:1px solid transparent;white-space:nowrap}
@@ -141,15 +145,19 @@ footer{border-top:1px solid var(--line);background:#050609}
 .bottom p a{color:#e6e6eb}
 .footlinks{justify-content:flex-end}
 @media(min-width:1800px){.scene img{object-position:50% 25%}.mast{max-width:2060px;margin:auto}.scene{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 94%,transparent)}}
+@media(max-width:1120px){
+  .navtools{gap:10px}.navtools .git{margin-right:0}.git span{display:none}
+}
 @media(max-width:1020px){
   :root{--pad:4.6vw;--nav:68px}
-  .navtools{gap:16px}.git span{display:none}
+  nav{gap:1.2rem}
   .scene img{object-position:57% 50%}
   .intro p{width:49%}.demo,.questions{gap:5%}
   .capabilities{column-gap:4%}
   .releaseinfo,.bottom{flex-direction:column;gap:16px;align-items:flex-start}
   .footlinks{justify-content:flex-start}
 }
+@media(min-width:861px) and (max-width:945px){.donate{padding:0}.donate span{display:none}}
 @media(max-width:860px){
   .navrow{gap:10px}
   .wordmark{font-size:1.1rem;gap:8px}.wordmark img{width:32px}
@@ -213,5 +221,10 @@ footer{border-top:1px solid var(--line);background:#050609}
   .questions{gap:18px}
   .bottom{padding-block:40px}
 }
-@media(max-width:385px){.hero-actions .btn{width:100%}.samplefoot .btn{width:100%}.navtools .btn{display:none}.navtools .git{display:flex}.release{gap:8px}.links-demo label svg{display:none}.modes button svg{display:none}.builds a.btn{white-space:normal}}
+@media(max-width:510px){
+  .navtools{gap:7px}.donate{padding:0;min-width:36px;min-height:36px}.donate span{display:none}
+}
+@media(max-width:410px){.navtools .btn{display:none}.donate{padding:0 10px;gap:6px;font-size:.84rem}.donate span{display:inline}}
+@media(max-width:350px){.donate{padding:0}.donate span{display:none}}
+@media(max-width:385px){.hero-actions .btn{width:100%}.samplefoot .btn{width:100%}.release{gap:8px}.links-demo label svg{display:none}.modes button svg{display:none}.builds a.btn{white-space:normal}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
