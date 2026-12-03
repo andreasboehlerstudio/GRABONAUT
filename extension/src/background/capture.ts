@@ -62,7 +62,7 @@ export async function maybeHandOff({ candidate, req, incognito }: HandOffInput):
   lastCapture.result = decision.capture ? 'pending' : undefined;
   if (!decision.capture) {
     lastCapture.result = `skipped: ${decision.reason}`;
-    console.debug('[prism] not captured:', decision.reason, candidate.url);
+    console.debug('[grabonaut] not captured:', decision.reason, candidate.url);
     return false;
   }
   const url = candidate.url;
@@ -106,7 +106,7 @@ export async function maybeHandOff({ candidate, req, incognito }: HandOffInput):
     const err = e as NativeError;
     lastCapture.deliveredMs = performance.now() - t0;
     lastCapture.result = `fail-open: ${err.code}`;
-    console.warn('[prism] hand-off failed, letting the browser download:', err.code, err.message);
+    console.warn('[grabonaut] hand-off failed, letting the browser download:', err.code, err.message);
     showUnreachable(true, t('downloadKept', err.code));
     return false;
   }
@@ -164,7 +164,7 @@ async function onDetermining(item: chrome.downloads.DownloadItem, suggest: (s?: 
     await cancelAndErase(item.id);
     release();
   } catch (e) {
-    console.error('[prism] capture error', e);
+    console.error('[grabonaut] capture error', e);
     release();
   }
 }

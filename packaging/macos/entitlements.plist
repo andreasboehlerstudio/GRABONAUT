@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Hardened-runtime entitlements for notarization. Prism is intentionally NOT
+<!-- Hardened-runtime entitlements for notarization. GRABONAUT is intentionally NOT
      sandboxed: native messaging hosts and arbitrary download folders do not work
      inside the App Sandbox. -->
 <plist version="1.0">

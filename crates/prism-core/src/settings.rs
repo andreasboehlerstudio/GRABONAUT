@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
     pub general: General,
@@ -23,7 +23,7 @@ pub struct Settings {
     pub antivirus: Antivirus,
     pub video: Video,
     pub hugging_face: HuggingFace,
-    /// AI agents (MCP) and scripts controlling Prism (#232).
+    /// AI agents (MCP) and scripts controlling GRABONAUT (#232).
     pub automation: Automation,
     pub shortcuts: BTreeMap<String, String>,
     pub onboarding_done: bool,
@@ -31,7 +31,30 @@ pub struct Settings {
     pub last_seen_version: String,
 }
 
-/// AI agents and scripts controlling Prism (#232): `prism-native-host mcp` (an MCP server) and
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            general: Default::default(),
+            appearance: Default::default(),
+            downloads: Default::default(),
+            connection: Default::default(),
+            proxy: Default::default(),
+            capture: Default::default(),
+            sounds: Default::default(),
+            clipboard: Default::default(),
+            grabber: Default::default(),
+            antivirus: Default::default(),
+            video: Default::default(),
+            hugging_face: Default::default(),
+            automation: Default::default(),
+            shortcuts: Default::default(),
+            onboarding_done: true,
+            last_seen_version: crate::APP_VERSION.to_string(),
+        }
+    }
+}
+
+/// AI agents and scripts controlling GRABONAUT (#232): `grabonaut-native-host mcp` (an MCP server) and
 /// its commands (`add`, `list`, ...) talk to the running app; see `manager::control`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
 #[serde(default, rename_all = "camelCase")]
@@ -60,7 +83,7 @@ pub struct General {
     pub launch_at_startup: bool,
     pub start_minimized: bool,
     pub close_to_tray: bool,
-    /// No icon in the notification area. Prism otherwise behaves as usual, so it can still wait
+    /// No icon in the notification area. GRABONAUT otherwise behaves as usual, so it can still wait
     /// in the background and starting it again brings the window back.
     pub hide_tray_icon: bool,
     /// Show the "Download File" dialog for downloads captured from the browser.
@@ -78,7 +101,7 @@ pub struct General {
     pub confirm_delete: bool,
     /// Move deleted items to Trash (restorable) instead of forgetting them.
     pub use_trash: bool,
-    /// Look for new Prism versions on start and every few hours.
+    /// Look for new GRABONAUT versions on start and every few hours.
     pub check_updates: bool,
     /// Finished downloads whose file was deleted from the computer leave the list (off by default).
     pub remove_deleted_files: bool,
@@ -88,7 +111,7 @@ pub struct General {
     /// UI language code ("en", "cs", "de", "es", "fr", "it", "id", "ja", "pt", "ru", "tr", "vi", "zh", "ar"); empty =
     /// the system's language.
     pub language: String,
-    /// macOS (#34): no Dock icon while Prism waits in the menu bar (it's back while the main
+    /// macOS (#34): no Dock icon while GRABONAUT waits in the menu bar (it's back while the main
     /// window is open).
     pub hide_dock_icon: bool,
 }
@@ -96,7 +119,7 @@ pub struct General {
 impl Default for General {
     fn default() -> Self {
         Self {
-            launch_at_startup: true,
+            launch_at_startup: false,
             start_minimized: false,
             close_to_tray: true,
             hide_tray_icon: false,
@@ -108,7 +131,7 @@ impl Default for General {
             notifications: true,
             confirm_delete: true,
             use_trash: true,
-            check_updates: true,
+            check_updates: false,
             remove_deleted_files: false,
             remove_finished_after_days: 0,
             language: String::new(),
@@ -120,8 +143,8 @@ impl Default for General {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
-    #[default]
     System,
+    #[default]
     Dark,
     Light,
 }
@@ -165,7 +188,7 @@ pub struct Appearance {
     /// The sidebar's Categories section (#146). Hidden, downloads still get a category; with
     /// "Sort into category folders" off too, everything goes into the main folder (#180).
     pub show_categories: bool,
-    /// The list Prism opens on: "all" or "unfinished" (#213).
+    /// The list GRABONAUT opens on: "all" or "unfinished" (#213).
     pub start_view: String,
     /// Toolbar buttons hidden in Settings › Appearance (#224, #222), by id ("model", "mini"…).
     pub hidden_tools: Vec<String>,
@@ -184,7 +207,7 @@ impl Appearance {
 impl Default for Appearance {
     fn default() -> Self {
         Self {
-            theme: Theme::System,
+            theme: Theme::Dark,
             accent: "prism".into(),
             custom_accent: String::new(),
             saved_colors: Vec::new(),
@@ -192,12 +215,10 @@ impl Default for Appearance {
             motion: MotionPref::System,
             reduce_transparency: false,
             window_material: true,
-            visible_columns: [
-                "name", "size", "status", "progress", "speed", "eta", "added",
-            ]
-            .into_iter()
-            .map(String::from)
-            .collect(),
+            visible_columns: ["name", "size", "status", "progress", "speed", "eta"]
+                .into_iter()
+                .map(String::from)
+                .collect(),
             compact_view: false,
             show_categories: true,
             start_view: "all".into(),
@@ -235,7 +256,7 @@ pub struct Downloads {
     pub speed_limiter_enabled: bool,
     /// Limits offered by the status bar's Limit menu, fastest first.
     pub speed_presets: Vec<u64>,
-    /// Start again what was downloading (or waiting in a queue) when Prism closed (#213).
+    /// Start again what was downloading (or waiting in a queue) when GRABONAUT closed (#213).
     pub continue_on_start: bool,
     /// Folders downloads were saved to lately, newest first (the save-folder menus, #212).
     pub recent_dirs: Vec<String>,
@@ -371,7 +392,7 @@ pub struct Capture {
     pub min_size_kb: u64,
     pub bypass_key: BypassKey,
     pub video_button: bool,
-    /// "full" (the "Download" pill) or "compact" (a small round Prism button, #215).
+    /// "full" (the "Download" pill) or "compact" (a small round GRABONAUT button, #215).
     pub video_button_style: String,
     /// Show the floating button only for videos at least this many seconds long (0 = always).
     pub video_min_duration_secs: u32,
@@ -432,7 +453,7 @@ pub struct Sounds {
     /// The "download complete" sound: "classic", one of the app's `complete-<id>.wav`, or
     /// "custom" for `custom_complete`.
     pub complete_sound: String,
-    /// Sound files of the user's own (#67), "" for Prism's: the complete one plays when
+    /// Sound files of the user's own (#67), "" for GRABONAUT's: the complete one plays when
     /// `complete_sound` is "custom" (so it can be kept while trying the others).
     pub custom_complete: String,
     pub custom_failed: String,
@@ -456,7 +477,7 @@ impl Sounds {
         (!f.trim().is_empty()).then_some(f.as_str())
     }
 
-    /// Whether `path` is one of the user's own sound files (the only files Prism reads to play).
+    /// Whether `path` is one of the user's own sound files (the only files GRABONAUT reads to play).
     pub fn is_custom_file(&self, path: &str) -> bool {
         !path.trim().is_empty()
             && [
@@ -496,7 +517,7 @@ pub struct Clipboard {
 impl Default for Clipboard {
     fn default() -> Self {
         Self {
-            monitor: true,
+            monitor: false,
             ask: true,
         }
     }
@@ -563,7 +584,7 @@ pub struct Video {
     /// Preferred max height ("best" = 0).
     pub preferred_height: u32,
     /// Codec picked when a video has several at the same quality: "av1", "vp9", "h264", or
-    /// empty for Prism's usual order (#152).
+    /// empty for GRABONAUT's usual order (#152).
     pub preferred_codec: String,
     pub container: String,
     pub audio_format: String,
@@ -591,7 +612,7 @@ impl Default for Video {
         Self {
             ytdlp_path: String::new(),
             ffmpeg_path: String::new(),
-            auto_update: true,
+            auto_update: false,
             preferred_height: 1080,
             preferred_codec: String::new(),
             container: "mp4".into(),
@@ -730,7 +751,7 @@ mod tests {
         assert!(s.is_custom_file("/s/q.ogg"));
         assert!(!s.is_custom_file("/etc/passwd"));
         assert!(!s.is_custom_file(""));
-        // Settings saved by an older version keep Prism's sounds.
+        // Settings saved by an older version keep GRABONAUT's sounds.
         let old: Sounds = serde_json::from_str(r#"{"completeSound":"kalimba"}"#).unwrap();
         assert_eq!(old.custom_file("complete", &old.complete_sound), None);
     }

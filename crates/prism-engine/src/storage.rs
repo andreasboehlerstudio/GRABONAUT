@@ -242,7 +242,7 @@ mod tests {
     #[test]
     fn create_write_read_rename() {
         let dir = tempfile::tempdir().unwrap();
-        let p = dir.path().join("x.prismpart");
+        let p = dir.path().join("x.grabonautpart");
         let f = create_part_file(&p, Some(10 << 20), true).unwrap();
         assert_eq!(f.metadata().unwrap().len(), 10 << 20);
         assert!(
@@ -274,7 +274,7 @@ mod tests {
     fn a_resumed_file_needs_only_the_space_it_does_not_hold_yet() {
         let dir = tempfile::tempdir().unwrap();
         let size = 8 << 20;
-        let f = create_part_file(&dir.path().join("x.prismpart"), Some(size), true).unwrap();
+        let f = create_part_file(&dir.path().join("x.grabonautpart"), Some(size), true).unwrap();
         write_all_at(&f, &[1u8; 1 << 20], 0).unwrap();
         f.sync_all().unwrap();
         let remaining = size - (1 << 20);

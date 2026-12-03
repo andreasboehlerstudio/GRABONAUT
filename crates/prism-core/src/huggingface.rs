@@ -1,5 +1,5 @@
 //! Models (and datasets) from Hugging Face (#29): a model is found by its name (`owner/name`), a
-//! link to it or a search; its files are listed with their sizes and SHA-256; Prism suggests the
+//! link to it or a search; its files are listed with their sizes and SHA-256; GRABONAUT suggests the
 //! files worth downloading (one GGUF quantization, the weights in one format), and the chosen
 //! files go into the "Hugging Face" queue as ordinary multi-connection downloads, checked
 //! against their SHA-256 when they finish.
@@ -368,7 +368,7 @@ pub struct Variant {
     pub size: u64,
 }
 
-/// The files Prism suggests.
+/// The files GRABONAUT suggests.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Suggestion {
@@ -577,7 +577,7 @@ fn is_alternative_format(path: &str) -> bool {
     ) || lower.ends_with("/model.mlpackage")
 }
 
-/// The files Prism suggests for a repository (`path`: the folder or file a link pointed at).
+/// The files GRABONAUT suggests for a repository (`path`: the folder or file a link pointed at).
 pub fn suggest(files: &[RepoFile], kind: RepoKind, path: Option<&str>) -> Suggestion {
     if let Some(p) = path.map(|p| p.trim_matches('/')).filter(|p| !p.is_empty()) {
         let inside: Vec<String> = files

@@ -1,4 +1,4 @@
-// Mock Prism app: implements the IPC endpoints the native host talks to
+// Mock GRABONAUT app: implements the IPC endpoints the native host talks to
 // (`GET /v1/health`, `POST /v1/message`), records every message and writes
 // ipc.json into a data dir. Usable standalone:
 //   node e2e/mock-app.mjs <dataDir>
@@ -32,9 +32,9 @@ export const MOCK_VARIANTS = [
 function reply(msg) {
   switch (msg.type) {
     case 'hello':
-      return { ok: true, app: { name: 'Prism', version: '0.0.0-mock' }, protocol: 1, settings: MOCK_SETTINGS };
+      return { ok: true, app: { name: 'GRABONAUT', version: '0.0.0-mock' }, protocol: 1, settings: MOCK_SETTINGS };
     case 'status':
-      return { ok: true, app: { name: 'Prism', version: '0.0.0-mock' }, captureEnabled: true };
+      return { ok: true, app: { name: 'GRABONAUT', version: '0.0.0-mock' }, captureEnabled: true };
     case 'download':
       return { ok: true, accepted: true, downloadId: randomBytes(4).toString('hex') };
     case 'batch':
@@ -123,9 +123,9 @@ export async function startMockApp(dataDir) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const dir = process.argv[2] ?? join(process.env.APPDATA ?? process.env.HOME ?? '.', 'Prism');
+  const dir = process.argv[2] ?? join(process.env.APPDATA ?? process.env.HOME ?? '.', 'GRABONAUT');
   const app = await startMockApp(dir);
-  console.log(`mock Prism app on 127.0.0.1:${app.port}, ipc.json in ${dir}`);
+  console.log(`mock GRABONAUT app on 127.0.0.1:${app.port}, ipc.json in ${dir}`);
   setInterval(() => {
     while (app.messages.length) console.log(JSON.stringify(app.messages.shift().msg));
   }, 200);

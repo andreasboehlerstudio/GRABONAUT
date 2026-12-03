@@ -9,14 +9,14 @@ export function setTabCount(tabId: number, count: number): void {
   if (tabId < 0) return;
   const text = count > 0 ? (count > 99 ? '99+' : String(count)) : null;
   action.setBadgeText({ tabId, text: text as string }).catch(() => {});
-  if (text) action.setBadgeBackgroundColor({ tabId, color: '#5b6cff' }).catch(() => {});
+  if (text) action.setBadgeBackgroundColor({ tabId, color: '#ff641e' }).catch(() => {});
 }
 
 /** Global badge: "!" while the app/host is unreachable after a failed hand-off. */
 export function showUnreachable(on: boolean, title?: string): void {
   action.setBadgeText({ text: on ? '!' : '' }).catch(() => {});
   if (on) action.setBadgeBackgroundColor({ color: '#e5484d' }).catch(() => {});
-  action.setTitle({ title: on ? `Prism — ${title ?? t('badgeUnreachable')}` : 'Prism' }).catch(() => {});
+  action.setTitle({ title: on ? `GRABONAUT — ${title ?? t('badgeUnreachable')}` : 'GRABONAUT' }).catch(() => {});
 }
 
 export function reflectConnection(c: ConnectionInfo): void {

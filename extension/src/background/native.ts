@@ -55,7 +55,7 @@ export class NativeClient {
     const port = api.runtime.connectNative(this.hostName);
     this.port = port;
     port.onMessage.addListener((msg: AnyReply) => {
-      if (!this.corr.resolve(msg)) console.debug('[prism] unmatched native reply', msg);
+      if (!this.corr.resolve(msg)) console.debug('[grabonaut] unmatched native reply', msg);
     });
     port.onDisconnect.addListener((p: chrome.runtime.Port & { error?: { message?: string } }) => {
       const message = p.error?.message ?? api.runtime.lastError?.message ?? 'native host disconnected';

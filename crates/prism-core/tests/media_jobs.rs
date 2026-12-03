@@ -52,7 +52,7 @@ async fn zip_job_reports_and_finishes() {
             p
         })
         .collect();
-    // Files Prism doesn't convert are listed for a ZIP without running ffprobe.
+    // Files GRABONAUT doesn't convert are listed for a ZIP without running ffprobe.
     let infos = core.media_inspect(files.clone()).await;
     assert!(
         infos

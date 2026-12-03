@@ -1,8 +1,8 @@
 //! Microsoft Store installs (MSIX). Windows gives a packaged app an identity, and three things
 //! work differently for it:
 //!
-//! * the Store updates the app, so Prism's own updater stays off;
-//! * "Launch at startup" is the manifest's startup task (`PrismStartup`): a packaged app's
+//! * the Store updates the app, so GRABONAUT's own updater stays off;
+//! * "Launch at startup" is the manifest's startup task (`GRABONAUTStartup`): a packaged app's
 //!   writes to the `Run` registry key would only be visible to itself;
 //! * browsers start the native host through its app execution alias, a path that stays the
 //!   same across updates (the package folder's name changes with every version).
@@ -14,7 +14,7 @@ use std::path::PathBuf;
 
 /// Startup task id declared in the MSIX manifest.
 #[cfg(windows)]
-const STARTUP_TASK: &str = "PrismStartup";
+const STARTUP_TASK: &str = "GRABONAUTStartup";
 
 /// Whether this process runs from an MSIX package (the Microsoft Store build).
 #[cfg(windows)]
@@ -45,7 +45,7 @@ pub fn host_alias() -> Option<PathBuf> {
     let alias = PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
         .join("Microsoft")
         .join("WindowsApps")
-        .join("prism-native-host.exe");
+        .join("grabonaut-native-host.exe");
     // An alias is a reparse point that can't be followed like a file, so `exists()` is false.
     std::fs::symlink_metadata(&alias).is_ok().then_some(alias)
 }

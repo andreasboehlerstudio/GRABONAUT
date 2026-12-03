@@ -1,11 +1,13 @@
-//! Prism desktop shell (Tauri 2).
+//! GRABONAUT desktop shell (Tauri 2).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
 mod i18n;
 mod integration;
+mod jdownloader;
 mod packaged;
+mod providers;
 #[cfg(target_os = "linux")]
 mod sound;
 mod tray;
@@ -24,7 +26,7 @@ pub(crate) static QUITTING: AtomicBool = AtomicBool::new(false);
 pub(crate) static STARTED_IN_BACKGROUND: AtomicBool = AtomicBool::new(false);
 
 fn main() {
-    // Linux: WebKitGTK picks its renderer itself (#36, #41, #44). Prism 1.1.8–1.2.2 forced the
+    // Linux: WebKitGTK picks its renderer itself (#36, #41, #44). GRABONAUT 1.1.8–1.2.2 forced the
     // previous one (WEBKIT_DISABLE_DMABUF_RENDERER=1) for less memory, which left windows empty,
     // half drawn or no longer redrawn on KDE Plasma (Intel), Hyprland (AMD) and XWayland. A
     // WEBKIT_DISABLE_DMABUF_RENDERER set by the user still applies, as for any WebKitGTK app.
@@ -38,8 +40,8 @@ fn main() {
     STARTED_IN_BACKGROUND.store(background, std::sync::atomic::Ordering::Relaxed);
     let _log_guard = init_logging();
     match prism_core::platform::desktop_session() {
-        Some(session) => tracing::info!(%session, "Prism {} starting", prism_core::APP_VERSION),
-        None => tracing::info!("Prism {} starting", prism_core::APP_VERSION),
+        Some(session) => tracing::info!(%session, "GRABONAUT {} starting", prism_core::APP_VERSION),
+        None => tracing::info!("GRABONAUT {} starting", prism_core::APP_VERSION),
     }
     // Release builds have no console: make sure a panic always reaches the log file.
     let default_hook = std::panic::take_hook();
@@ -61,7 +63,6 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -72,7 +73,7 @@ fn main() {
         .plugin({
             use tauri_plugin_window_state::StateFlags;
             // Position, size and maximized only: restoring "visible" would show the main window
-            // at login or with Start minimized whenever it was open when Prism last quit, and
+            // at login or with Start minimized whenever it was open when GRABONAUT last quit, and
             // "decorated" would put back a frame an older version saved (#79).
             let mut state = tauri_plugin_window_state::Builder::default()
                 .with_state_flags(StateFlags::all() - StateFlags::VISIBLE - StateFlags::DECORATIONS)
@@ -91,7 +92,7 @@ fn main() {
         .setup(move |app| {
             let handle = app.handle().clone();
             let core = tauri::async_runtime::block_on(Core::start(CoreOptions::default()))
-                .map_err(|e| format!("Prism failed to start: {e:#}"))?;
+                .map_err(|e| format!("GRABONAUT failed to start: {e:#}"))?;
             app.manage(core.clone());
             tray::create(&handle)?;
             #[cfg(target_os = "macos")]
@@ -103,7 +104,7 @@ fn main() {
                 apply_window_material(&main, &settings);
                 windows::apply_zoom(&handle, settings.appearance.ui_zoom());
                 windows::restore_main(&handle, &main);
-                // Without a tray icon the window is the only way back to Prism, so it opens.
+                // Without a tray icon the window is the only way back to GRABONAUT, so it opens.
                 let show = settings.general.hide_tray_icon
                     || (!background && !settings.general.start_minimized);
                 if show && windows::SHOW_ON_CREATE {
@@ -127,12 +128,15 @@ fn main() {
                     windows::release_main_later(&handle);
                 }
             }
-            // Self-heal browser integration on every start (cheap, idempotent).
-            std::thread::spawn(|| {
-                if let Err(e) = integration::register() {
-                    tracing::warn!("native messaging registration failed: {e}");
-                }
-            });
+            // A portable copy must not take over an installed copy’s browser registration.
+            // Settings → Browser integration → Repair explicitly enables the portable host.
+            if prism_core::paths::portable_dir().is_none() {
+                std::thread::spawn(|| {
+                    if let Err(e) = integration::register() {
+                        tracing::warn!("native messaging registration failed: {e}");
+                    }
+                });
+            }
             // macOS and AppImage: bring the extension copy the browser loads up to this version.
             let h = handle.clone();
             std::thread::spawn(move || integration::refresh_extension_copies(&h));
@@ -153,7 +157,7 @@ fn main() {
         })
         .on_window_event(|window, event| {
             // The main window's theme changed (Windows switched between light and dark, or
-            // Prism's theme now follows it): the Mica behind it switches too (it was picked only
+            // GRABONAUT's theme now follows it): the Mica behind it switches too (it was picked only
             // when the window opened).
             if window.label() == "main"
                 && let WindowEvent::ThemeChanged(_) = event
@@ -171,14 +175,18 @@ fn main() {
                     windows::update_dock(window.app_handle(), false);
                     windows::release_main_later(window.app_handle());
                 } else {
-                    // "Close button hides to the tray" is off: the close button quits Prism (it
-                    // used to close just the window and leave Prism running with no way back).
+                    // "Close button hides to the tray" is off: the close button quits GRABONAUT (it
+                    // used to close just the window and leave GRABONAUT running with no way back).
                     let app = window.app_handle().clone();
                     tauri::async_runtime::spawn(async move { quit(&app).await });
                 }
             }
         })
         .invoke_handler(tauri::generate_handler![
+            jdownloader::send_to_jdownloader,
+            jdownloader::send_links_to_jdownloader,
+            providers::resolve_hoster,
+            providers::open_premiumize_container,
             commands::bootstrap,
             commands::update_settings,
             commands::toggle_speed_limiter,
@@ -293,17 +301,17 @@ fn main() {
             updates::install_update,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building Prism");
+        .expect("error while building GRABONAUT");
 
     app.run(|app, event| {
-        // Prism lives in the tray: closing the last window must not exit.
+        // GRABONAUT lives in the tray: closing the last window must not exit.
         if let RunEvent::ExitRequested { api, code, .. } = &event
             && code.is_none()
             && !QUITTING.load(Ordering::SeqCst)
         {
             api.prevent_exit();
         }
-        // macOS: clicking the Dock icon (or `open -a Prism`) brings back the hidden main window.
+        // macOS: clicking the Dock icon (or `open -a GRABONAUT`) brings back the hidden main window.
         #[cfg(target_os = "macos")]
         if let RunEvent::Reopen { .. } = &event {
             windows::show_main(app);
@@ -312,7 +320,7 @@ fn main() {
     });
 }
 
-/// macOS app menu: the standard menu plus "Show Prism" (⌘0), so the main window can always be
+/// macOS app menu: the standard menu plus "Show GRABONAUT" (⌘0), so the main window can always be
 /// reached even when the menu-bar icon is hidden.
 #[cfg(target_os = "macos")]
 fn mac_menu(app: &AppHandle) -> tauri::Result<()> {
@@ -321,7 +329,7 @@ fn mac_menu(app: &AppHandle) -> tauri::Result<()> {
     if let Some(first) = menu.items()?.into_iter().next()
         && let Some(sub) = first.as_submenu()
     {
-        let show = MenuItem::with_id(app, "show-main", "Show Prism", true, Some("CmdOrCtrl+0"))?;
+        let show = MenuItem::with_id(app, "show-main", "Show GRABONAUT", true, Some("CmdOrCtrl+0"))?;
         sub.insert(&show, 1)?;
         sub.insert(&PredefinedMenuItem::separator(app)?, 2)?;
     }
@@ -340,7 +348,7 @@ pub async fn quit(app: &AppHandle) {
         return;
     }
     if let Some(core) = app.try_state::<Core>() {
-        // "Continue downloads when Prism starts" (#213): remember what is running, as an update does.
+        // "Continue downloads when GRABONAUT starts" (#213): remember what is running, as an update does.
         if core.settings().downloads.continue_on_start {
             core.shutdown_for_restart().await;
         } else {
@@ -418,7 +426,7 @@ fn mica_dark(theme: prism_core::settings::Theme, system: Option<tauri::Theme>) -
     }
 }
 
-/// The theme a window is told to keep: Prism's own, or none to follow the system.
+/// The theme a window is told to keep: GRABONAUT's own, or none to follow the system.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 fn window_theme(theme: prism_core::settings::Theme) -> Option<tauri::Theme> {
     match theme {
@@ -447,9 +455,9 @@ pub(crate) fn apply_window_material(window: &tauri::WebviewWindow, settings: &Se
                 );
             }
         }
-        // The window keeps Prism's theme. Left to follow Windows, it took the system's back on
+        // The window keeps GRABONAUT's theme. Left to follow Windows, it took the system's back on
         // every settings broadcast (one comes after waking from sleep), which turned the Mica
-        // light under Prism's dark theme, or dark under the light one (#174).
+        // light under GRABONAUT's dark theme, or dark under the light one (#174).
         let _ = window.set_theme(window_theme(settings.appearance.theme));
         if settings.appearance.window_material {
             let dark = mica_dark(settings.appearance.theme, window.theme().ok());
@@ -490,7 +498,7 @@ fn open_targets(argv: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// Linux desktops may hand a file over as a `file://` URL (the launcher's `Exec=prism %U`).
+/// Linux desktops may hand a file over as a `file://` URL (the launcher's `Exec=grabonaut %U`).
 fn local_path(arg: &str) -> Option<String> {
     if !arg.starts_with("file://") {
         return None;
@@ -519,7 +527,7 @@ fn handle_args(app: &AppHandle, argv: &[String]) {
 }
 
 /// Linux (#40): glibc gives threads that allocate their own memory arenas, and memory freed in
-/// them rarely goes back to the system, so a download with 32 connections left Prism holding a
+/// them rarely goes back to the system, so a download with 32 connections left GRABONAUT holding a
 /// few times what it used. Two arenas are plenty (measured: same speed, half the peak).
 fn limit_malloc_arenas() {
     #[cfg(all(target_os = "linux", target_env = "gnu"))]
@@ -764,7 +772,7 @@ fn side_effects(
             }
         }
         CoreEvent::MediaJob(job) => {
-            // A long conversion that finished while nobody was looking at Prism.
+            // A long conversion that finished while nobody was looking at GRABONAUT.
             use prism_core::media::{JobState, MediaOp};
             let took = job.finished_at.zip(job.started_at).map(|(b, a)| b - a);
             let looking = app
@@ -879,13 +887,13 @@ fn init_logging() -> Option<tracing_appender::non_blocking::WorkerGuard> {
     std::fs::create_dir_all(&dir).ok()?;
     let appender = tracing_appender::rolling::Builder::new()
         .rotation(tracing_appender::rolling::Rotation::DAILY)
-        .filename_prefix("prism")
+        .filename_prefix("grabonaut")
         .filename_suffix("log")
         .max_log_files(7)
         .build(&dir)
         .ok()?;
     let (writer, guard) = tracing_appender::non_blocking(appender);
-    let filter = EnvFilter::try_from_env("PRISM_LOG").unwrap_or_else(|_| {
+    let filter = EnvFilter::try_from_env("GRABONAUT_LOG").unwrap_or_else(|_| {
         EnvFilter::new(
             "info,prism_core=info,prism_engine=info,hyper=warn,reqwest=warn,librqbit=warn",
         )
@@ -930,7 +938,7 @@ mod tests {
     }
 
     fn args(list: &[&str]) -> Vec<String> {
-        std::iter::once("prism")
+        std::iter::once("grabonaut")
             .chain(list.iter().copied())
             .map(String::from)
             .collect()

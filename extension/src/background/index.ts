@@ -65,7 +65,7 @@ async function hello(noLaunch = true, forceSettings = false): Promise<void> {
 }
 
 function helloQuietly(): void {
-  hello().catch((e: NativeError) => console.debug('[prism] hello failed:', e.code, e.message));
+  hello().catch((e: NativeError) => console.debug('[grabonaut] hello failed:', e.code, e.message));
 }
 
 api.runtime.onInstalled.addListener(() => {
@@ -76,9 +76,9 @@ api.runtime.onStartup.addListener(() => {
   void createMenus();
   helloQuietly();
 });
-api.alarms?.create('prism-watchdog', { periodInMinutes: 1 });
+api.alarms?.create('grabonaut-watchdog', { periodInMinutes: 1 });
 api.alarms?.onAlarm.addListener((a) => {
-  if (a.name === 'prism-watchdog') helloQuietly();
+  if (a.name === 'grabonaut-watchdog') helloQuietly();
 });
 // Worker (re)start: open the port right away so the first capture is warm.
 helloQuietly();
@@ -155,7 +155,7 @@ api.runtime.onMessage.addListener((msg: InternalMessage, sender, sendResponse) =
 
 // ---- debugging / e2e hooks (service worker global) ------------------------------------
 Object.assign(globalThis, {
-  __prism: {
+  __grabonaut: {
     native,
     lastCapture,
     bypass,

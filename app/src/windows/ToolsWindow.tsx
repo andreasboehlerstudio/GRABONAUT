@@ -40,7 +40,7 @@ import { showInFolderLabel } from "../lib/platform";
 
 type Choice = MediaTarget | "zip";
 
-const KEY = "prism.tools";
+const KEY = "grabonaut.tools";
 
 /** The size and quality picked last time (this window only; a convenience, not a setting). */
 function remembered(): { preset?: PresetId; customMb?: number; quality?: Quality } {

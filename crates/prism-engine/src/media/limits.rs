@@ -1,4 +1,4 @@
-//! Bounds on what a manifest can make Prism hold in memory. The manifest itself is at most
+//! Bounds on what a manifest can make GRABONAUT hold in memory. The manifest itself is at most
 //! `MAX_MANIFEST` bytes, but a plan copies parts of it into every segment (the base URL, the
 //! expansion of a template), so the plan needs bounds of its own.
 

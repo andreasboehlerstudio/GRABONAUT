@@ -6,6 +6,7 @@
 /extension/build
 /packaging/out
 *.prismpart
+*.grabonautpart
 .DS_Store
 Thumbs.db
 /.vite

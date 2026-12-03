@@ -105,7 +105,7 @@ async fn lists_a_zip_from_its_end_and_downloads_single_files() {
             url: server.url("/redirect/1?to=/blob/archive.zip"),
             cookies: Some("session=abc".into()),
             referer: Some("https://example.com/downloads".into()),
-            user_agent: Some("PrismTest/1.0".into()),
+            user_agent: Some("GRABONAUTTest/1.0".into()),
             ..Default::default()
         },
     )
@@ -138,7 +138,7 @@ async fn lists_a_zip_from_its_end_and_downloads_single_files() {
     for r in &log {
         assert_eq!(r.cookie.as_deref(), Some("session=abc"));
         assert_eq!(r.referer.as_deref(), Some("https://example.com/downloads"));
-        assert_eq!(r.user_agent.as_deref(), Some("PrismTest/1.0"));
+        assert_eq!(r.user_agent.as_deref(), Some("GRABONAUTTest/1.0"));
     }
 
     // One file: its header, then its data, straight from where the redirect led.
@@ -191,7 +191,7 @@ async fn lists_a_zip_from_its_end_and_downloads_single_files() {
         Err(PeekProblem::Changed)
     );
     assert!(!out.join("IMG_0001.jpg").exists());
-    assert!(!out.join("IMG_0001.jpg.prismpart").exists());
+    assert!(!out.join("IMG_0001.jpg.grabonautpart").exists());
 
     // The window went away.
     core.cancel_capture(&info.id);

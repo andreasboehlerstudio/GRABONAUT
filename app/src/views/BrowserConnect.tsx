@@ -2,8 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { Icon, type IconName } from "../design/icons";
 import { api, type BrowserIntegration, type IntegrationStatus } from "../lib/api";
-import { t, tr } from "../lib/i18n";
-import { useApp } from "../lib/store";
+import { getLanguage, t, tr } from "../lib/i18n";
 import { toast } from "../lib/ui";
 import { copyText } from "../lib/win";
 
@@ -35,15 +34,8 @@ const PAGE: Record<string, string> = {
   zen: "about:debugging#/runtime/this-firefox",
   waterfox: "about:debugging#/runtime/this-firefox",
 };
-/** Firefox-based browsers: Firefox's extension, from Firefox Add-ons. */
+/** Gecko browsers share the temporary add-on installation flow. */
 const FIREFOX_FAMILY = ["firefox", "zen", "waterfox"];
-
-/** Prism's extension in the Chrome Web Store: Chrome, Edge, Brave, Opera, Vivaldi, Helium and Chromium install it from there. */
-export const EXTENSION_STORE_URL = "https://chromewebstore.google.com/detail/prism-download-manager/mmcdeiglkbfbicdjboocmhehodogilfl";
-/** Prism's add-on in Firefox Add-ons: Firefox and Zen install it from there. */
-export const FIREFOX_ADDON_URL = "https://addons.mozilla.org/firefox/addon/prism-download-manager/";
-/** The store's install button as each browser labels it (Chrome's label elsewhere). */
-const ADD_LABEL: Record<string, string> = { brave: "Add to Brave", opera: "Add to Opera" };
 
 const OS: "windows" | "mac" | "linux" = /Mac/i.test(navigator.userAgent) ? "mac" : /Linux/i.test(navigator.userAgent) ? "linux" : "windows";
 
@@ -72,14 +64,7 @@ function pickDefault(browsers: BrowserIntegration[]): string {
   return installed[0] ?? "chrome";
 }
 
-/**
- * Step-by-step guide that gets the browser extension installed: pick your browser, open Prism in
- * the Chrome Web Store (Firefox and Zen: Firefox Add-ons) and add it — with a live check that
- * turns green the moment the extension connects. Adding it by hand stays one click away.
- *
- * Button and setting names of the browser itself ("Add to Chrome", "Developer mode", …) stay in
- * English inside the translated sentences: the browser shows them in its own language.
- */
+/** Guide to the unpacked GRABONAUT extension bundled with the app. */
 export function BrowserConnect({ status, connected, hideOwnStatus }: { status: IntegrationStatus | null; connected: boolean; hideOwnStatus?: boolean }) {
   const browsers = useMemo(() => {
     const list = status?.browsers ?? [];
@@ -89,18 +74,10 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
   const [browser, setBrowser] = useState<string | null>(null);
   const current = browser ?? (status ? pickDefault(status.browsers) : "chrome");
   const firefox = FIREFOX_FAMILY.includes(current);
-  // "Prefer to add it by hand?" (below the store guide): the unpacked extension Prism ships.
-  const [byHand, setByHand] = useState(false);
   const [folder, setFolder] = useState<string | null>(null);
   useEffect(() => {
-    if (byHand) void api.extensionFolder(firefox).then(setFolder, () => setFolder(null));
-  }, [firefox, byHand]);
-  // A Prism extension someone loaded by hand earlier ("Load unpacked"): the store version
-  // updates by itself, but the browser won't add it while the old one is still installed.
-  const manual = !firefox && !byHand && status?.extensionInstallType === "development";
-  // Store steps start after the "remove the copy added by hand" step when that one shows.
-  const step = manual ? 1 : 0;
-
+    void api.extensionFolder(firefox).then(setFolder, () => setFolder(null));
+  }, [firefox]);
   const name = SHORT[current] ?? current;
   const paste = OS === "mac" ? "⌘ V" : "Ctrl V";
   const openPage = async () => {
@@ -119,17 +96,6 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
       ms: 6000,
     });
   };
-  const openStore = async () => {
-    try {
-      await api.openExtensionStore(current);
-    } catch {
-      toast(t("Couldn't open the browser"), { body: t("Copy the store link and open it in your browser."), ms: 6000 });
-    }
-  };
-  const copyStoreLink = async () => {
-    if (await copyText(firefox ? FIREFOX_ADDON_URL : EXTENSION_STORE_URL)) toast(t("Store link copied"), { kind: "success", ms: 1800 });
-  };
-  const addLabel = firefox ? "Add to Firefox" : (ADD_LABEL[current] ?? "Add to Chrome");
   const copyFolder = async () => {
     if (folder && (await copyText(folder))) toast(t("Folder path copied"), { kind: "success", ms: 1800 });
   };
@@ -165,74 +131,8 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
         ))}
       </div>
 
-      <ol className="bsteps">
-        {manual && (
-          <li className="bstep">
-            <span className="bstep__n">1</span>
-            <div className="bstep__txt">
-              <div className="bstep__t">{t("Remove the Prism you added by hand")}</div>
-              <div className="bstep__d">
-                {tr("The store version updates by itself. On {address} click {button} under Prism. The button copies the address and opens {browser}.", {
-                  address: <code className="selectable">{PAGE[current]}</code>,
-                  button: <b>Remove</b>,
-                  browser: name,
-                })}
-              </div>
-            </div>
-            <button type="button" className="btn btn--sm" onClick={openPage}>
-              <Icon name="copy" size={14} /> {t("Copy & open {browser}", { browser: name })}
-            </button>
-          </li>
-        )}
-        <li className="bstep">
-          <span className="bstep__n">{step + 1}</span>
-          <div className="bstep__txt">
-            <div className="bstep__t">{firefox ? t("Open Prism in Firefox Add-ons") : t("Open Prism in the Chrome Web Store")}</div>
-            <div className="bstep__d">
-              {current === "edge"
-                ? t("Edge asks once to allow extensions from other stores: click {button} at the top of the page.", { button: "Allow" })
-                : current === "opera"
-                  ? t("Opera first offers its free “{addon}” add-on: add it, then come back to the page.", { addon: "Install Chrome Extensions" })
-                  : t("The store page opens in {browser}.", { browser: name })}{" "}
-              <button type="button" className="linkbtn" onClick={copyStoreLink}>
-                {t("Copy link")}
-              </button>
-            </div>
-          </div>
-          <button type="button" className="btn btn--primary" onClick={openStore}>
-            <Icon name="browser" size={15} /> {t("Open in {browser}", { browser: name })}
-          </button>
-        </li>
-        <li className="bstep">
-          <span className="bstep__n">{step + 2}</span>
-          <div className="bstep__txt">
-            <div className="bstep__t">{t("Click “{button}”", { button: addLabel })}</div>
-            <div className="bstep__d">{t("The blue button at the top right of the store page. It's free.")}</div>
-          </div>
-          <FakeButton label={addLabel} />
-        </li>
-        <li className="bstep">
-          <span className="bstep__n">{step + 3}</span>
-          <div className="bstep__txt">
-            <div className="bstep__t">{t("Confirm with “{button}”", { button: firefox ? "Add" : "Add extension" })}</div>
-            <div className="bstep__d">{t("{browser} asks once whether to add Prism. From then on it updates Prism by itself.", { browser: name })}</div>
-          </div>
-          <FakeButton label={firefox ? "Add" : "Add extension"} />
-        </li>
-        {!firefox && (
-          <li className="bstep">
-            <span className="bstep__n">{step + 4}</span>
-            <div className="bstep__txt">
-              <div className="bstep__t">{t("Pin Prism next to the address bar")}</div>
-              <div className="bstep__d">{t("Click the puzzle icon, then the pin next to Prism. The check below turns green as soon as it's connected.")}</div>
-            </div>
-            <FakeButton label={t("Pin")} icon="pin" />
-          </li>
-        )}
-      </ol>
-
       <AnimatePresence mode="wait" initial={false}>
-        {hideOwnStatus && connected && !manual ? null : connected && !manual ? (
+        {hideOwnStatus && connected ? null : connected ? (
           <motion.div
             key="ok"
             className="bstatus bstatus--ok"
@@ -253,19 +153,16 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
           <motion.div key="wait" className="bstatus" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <span className="bstatus__spin" aria-hidden="true" />
             <div>
-              {manual ? t("Waiting for the store version…") : t("Waiting for the extension…")} <span className="text-tertiary">{t("this turns green as soon as it's installed.")}</span>
+              {t("Waiting for the extension…")} <span className="text-tertiary">{t("this turns green as soon as it's installed.")}</span>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="bconnect__manual">
-        <button type="button" className="disclose" aria-expanded={byHand} onClick={() => setByHand(!byHand)}>
-          <Icon name={byHand ? "chevron-down" : "chevron-right"} size={12} strokeWidth={2.2} /> {t("Prefer to add it by hand?")}
-        </button>
-        {byHand && firefox && (
+        {firefox && (
           <>
-            <p className="t-small text-tertiary">{t("{browser} removes a temporary add-on when it restarts; the one from Firefox Add-ons stays and updates itself.", { browser: name })}</p>
+            <p className="t-small text-tertiary">{getLanguage() === "de" ? "Firefox entfernt temporäre Erweiterungen beim Neustart." : "Firefox removes temporary extensions when it restarts."}</p>
             <ol className="bsteps">
               <li className="bstep">
                 <span className="bstep__n">1</span>
@@ -318,7 +215,7 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
             </ol>
           </>
         )}
-        {byHand && !firefox && (
+        {!firefox && (
           <>
             <p className="t-small text-tertiary">
               {t("Without the store: load the folder Prism keeps up to date. A copy added this way doesn't update by itself — after a Prism update, click ↻ next to Prism on the extensions page.")}
@@ -388,104 +285,5 @@ function FakeButton({ label, icon }: { label: string; icon?: IconName }) {
         {icon && <Icon name={icon} size={12} />} {label}
       </span>
     </span>
-  );
-}
-
-const DISMISS_KEY = "prism.connectBanner.dismissed";
-const OUTDATED_DISMISS_KEY = "prism.extensionOutdatedDismissed";
-
-/**
- * Slim reminder above the download list until the extension has ever connected (for people who
- * skipped the onboarding step). Dismissable; the sidebar keeps a "Browser not connected" entry.
- */
-export function ConnectBanner({ onOpen }: { onOpen: () => void }) {
-  const { status } = useExtensionStatus(15_000);
-  const [dismissed, setDismissed] = useState(() => {
-    try {
-      return localStorage.getItem(DISMISS_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
-  // An extension older than the app: after an update the browser keeps running the old files
-  // of an unpacked extension until it is reloaded. Hidden per version pair once dismissed.
-  const outdatedKey = status?.extensionOutdated ? `${status.extensionVersion}>${status.appVersion}` : "";
-  const [outdatedDismissed, setOutdatedDismissed] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(OUTDATED_DISMISS_KEY);
-    } catch {
-      return null;
-    }
-  });
-  const onboarded = useApp((st) => st.settings?.onboardingDone ?? true);
-  const outdated = !!outdatedKey && outdatedDismissed !== outdatedKey;
-  const show = outdated || (onboarded && !!status && !status.lastSeen && !dismissed);
-  const dismiss = () => {
-    if (outdated) {
-      setOutdatedDismissed(outdatedKey);
-      try {
-        localStorage.setItem(OUTDATED_DISMISS_KEY, outdatedKey);
-      } catch {
-        /* private storage unavailable: hide for this session only */
-      }
-      return;
-    }
-    setDismissed(true);
-    try {
-      localStorage.setItem(DISMISS_KEY, "1");
-    } catch {
-      /* private storage unavailable: hide for this session only */
-    }
-  };
-  // Always rendered: the slot is a fixed row of the main grid (empty when hidden).
-  return (
-    <div className="cbanner-slot">
-      <AnimatePresence initial={false}>
-        {show && (
-          <motion.div
-            className="cbanner"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className="cbanner__inner">
-              <span className="cbanner__icon">
-                <Icon name="browser" size={16} />
-              </span>
-              {outdated ? (
-                status?.extensionInstallType === "development" ? (
-                  <span className="cbanner__txt">
-                    <b>{t("Prism's extension is now in the Chrome Web Store.")}</b>{" "}
-                    {t("Yours ({version}) was added by hand and won't update by itself: switch to the store version, it takes a minute.", { version: status?.extensionVersion ?? "" })}
-                  </span>
-                ) : (
-                  <span className="cbanner__txt">
-                    {tr("{older} ({version}, Prism is {appVersion}).", {
-                      older: <b>{t("Your browser still runs an older Prism extension")}</b>,
-                      version: status?.extensionVersion,
-                      appVersion: status?.appVersion,
-                    })}{" "}
-                    {OS === "mac"
-                      ? t("Reload it: on {page} click ↻ next to Prism, or restart the browser.", { page: "chrome://extensions" })
-                      : t("Reload it: on {page} or {page2} click ↻ next to Prism, or restart the browser.", { page: "chrome://extensions", page2: "edge://extensions" })}
-                  </span>
-                )
-              ) : (
-                <span className="cbanner__txt">
-                  <b>{t("Catch downloads straight from your browser.")}</b> {t("Add the Prism extension — it takes about a minute.")}
-                </span>
-              )}
-              <button type="button" className="btn btn--primary btn--sm" onClick={onOpen}>
-                {outdated ? (status?.extensionInstallType === "development" ? t("Switch") : t("Show how")) : t("Connect browser")}
-              </button>
-              <button type="button" className="tb-btn" aria-label={t("Hide this reminder")} data-tip={t("Hide")} onClick={dismiss}>
-                <Icon name="close" size={14} />
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
   );
 }

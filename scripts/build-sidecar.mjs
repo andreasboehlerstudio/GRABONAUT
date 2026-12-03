@@ -1,5 +1,5 @@
-// Builds prism-native-host and places it where Tauri's `externalBin` expects it:
-// app/src-tauri/binaries/prism-native-host-<target-triple>[.exe]
+// Builds grabonaut-native-host and places it where Tauri's `externalBin` expects it:
+// app/src-tauri/binaries/grabonaut-native-host-<target-triple>[.exe]
 //
 // Usage: node scripts/build-sidecar.mjs [--debug] [--target <triple>]
 import { execFileSync } from "node:child_process";
@@ -19,9 +19,9 @@ if (!debug) cargoArgs.push("--release");
 execFileSync("cargo", cargoArgs, { cwd: root, stdio: "inherit" });
 
 const ext = triple.includes("windows") ? ".exe" : "";
-const built = join(root, "target", triple, debug ? "debug" : "release", `prism-native-host${ext}`);
+const built = join(process.env.CARGO_TARGET_DIR ? resolve(root, process.env.CARGO_TARGET_DIR) : join(root, "target"), triple, debug ? "debug" : "release", `grabonaut-native-host${ext}`);
 const outDir = join(root, "app", "src-tauri", "binaries");
 mkdirSync(outDir, { recursive: true });
-const out = join(outDir, `prism-native-host-${triple}${ext}`);
+const out = join(outDir, `grabonaut-native-host-${triple}${ext}`);
 copyFileSync(built, out);
 console.log(`sidecar: ${out}`);

@@ -1,7 +1,7 @@
-//! `prism-native-host mcp`: an MCP server for AI agents (#232), over stdio (one JSON-RPC message
-//! per line). Its tools add downloads to Prism and look after them; each call goes to the running
-//! app's `/v1/control` (Prism starts in the background when it isn't running) and works once
-//! Prism's Settings › MCP & CLI allows it.
+//! `grabonaut-native-host mcp`: an MCP server for AI agents (#232), over stdio (one JSON-RPC message
+//! per line). Its tools add downloads to GRABONAUT and look after them; each call goes to the running
+//! app's `/v1/control` (GRABONAUT starts in the background when it isn't running) and works once
+//! GRABONAUT's Settings › MCP & CLI allows it.
 
 use crate::control::{self, human_bytes};
 use crate::ipc::AppClient;
@@ -15,10 +15,10 @@ const VERSIONS: &[&str] = &["2025-06-18", "2025-03-26", "2024-11-05"];
 /// The longest `wait_for_download` waits in one call.
 const WAIT_MAX: u64 = 1800;
 
-const INSTRUCTIONS: &str = "Prism is a download manager on this computer. Use add_download to download files, \
+const INSTRUCTIONS: &str = "GRABONAUT is a download manager on this computer. Use add_download to download files, \
 videos from video sites (YouTube, Vimeo, ...) and magnet links into the user's download folder (or a folder you \
 name), then wait_for_download or get_download to follow it; a finished download's `path` is the file on disk. \
-list_downloads shows what is in Prism's list. Downloads keep running in Prism after a call returns.";
+list_downloads shows what is in GRABONAUT's list. Downloads keep running in GRABONAUT after a call returns.";
 
 /// Runs the server until stdin closes. Returns the exit code.
 pub fn run() -> i32 {
@@ -95,7 +95,7 @@ fn handle(client: &AppClient, msg: Value) -> Option<Value> {
             json!({
                 "protocolVersion": version,
                 "capabilities": {"tools": {"listChanged": false}},
-                "serverInfo": {"name": "prism", "title": "Prism download manager", "version": crate::VERSION},
+                "serverInfo": {"name": "grabonaut", "title": "GRABONAUT download manager", "version": crate::VERSION},
                 "instructions": INSTRUCTIONS,
             })
         }
@@ -163,13 +163,13 @@ fn tools() -> Vec<Value> {
     vec![
         tool(
             "add_download",
-            "Download with Prism",
-            "Downloads links with Prism: files (http, https, ftp), pages of video sites such as YouTube or Vimeo \
+            "Download with GRABONAUT",
+            "Downloads links with GRABONAUT: files (http, https, ftp), pages of video sites such as YouTube or Vimeo \
              (the video in the quality asked for) and magnet links. Returns the new downloads with their ids. \
-             Downloads run in Prism; follow them with wait_for_download or get_download.",
+             Downloads run in GRABONAUT; follow them with wait_for_download or get_download.",
             json!({
                 "urls": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "The links to download."},
-                "folder": {"type": "string", "description": "Full path of the folder to save into. Default: Prism's download folder for the file's category."},
+                "folder": {"type": "string", "description": "Full path of the folder to save into. Default: GRABONAUT's download folder for the file's category."},
                 "file_name": {"type": "string", "description": "Name for the file (one link only). Default: the name the server gives."},
                 "start": {"type": "string", "enum": ["now", "later"], "description": "Start now (default) or just add to the list."},
                 "queue": {"type": "string", "description": "Add to this queue (name or id) instead; it starts when the queue runs."},
@@ -181,7 +181,7 @@ fn tools() -> Vec<Value> {
         tool(
             "list_downloads",
             "List downloads",
-            "The downloads in Prism's list, newest first, with their state, progress, size and file path.",
+            "The downloads in GRABONAUT's list, newest first, with their state, progress, size and file path.",
             json!({
                 "status": {"type": "string", "enum": ["all", "active", "unfinished", "finished", "failed", "paused", "queued", "trash"], "description": "Which ones (default: all but the Trash)."},
                 "search": {"type": "string", "description": "Only those whose file name or address contains this."},
@@ -229,7 +229,7 @@ fn tools() -> Vec<Value> {
         tool(
             "remove_downloads",
             "Remove downloads from the list",
-            "Takes downloads off Prism's list (into its Trash when that's on). Their files stay on disk; a running download stops.",
+            "Takes downloads off GRABONAUT's list (into its Trash when that's on). Their files stay on disk; a running download stops.",
             json!({"ids": ids_prop()}),
             &["ids"],
             json!({"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true}),
@@ -237,7 +237,7 @@ fn tools() -> Vec<Value> {
         tool(
             "get_statistics",
             "Download statistics",
-            "How much Prism downloaded: by day, by site and by category, and in all.",
+            "How much GRABONAUT downloaded: by day, by site and by category, and in all.",
             json!({}),
             &[],
             READ(),
@@ -245,7 +245,7 @@ fn tools() -> Vec<Value> {
         tool(
             "list_queues",
             "List queues",
-            "Prism's download queues: whether each runs and how many downloads wait in it.",
+            "GRABONAUT's download queues: whether each runs and how many downloads wait in it.",
             json!({}),
             &[],
             READ(),
@@ -275,9 +275,9 @@ fn tools() -> Vec<Value> {
             CHANGE(),
         ),
         tool(
-            "show_prism",
-            "Show Prism",
-            "Brings Prism's window to the front, for the user.",
+            "show_grabonaut",
+            "Show GRABONAUT",
+            "Brings GRABONAUT's window to the front, for the user.",
             json!({}),
             &[],
             json!({"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true}),
@@ -393,7 +393,7 @@ fn call_tool(
             };
             json!({"type": "limit", "bytesPerSecond": (mb * 1024.0 * 1024.0).round() as u64})
         }
-        "show_prism" => json!({"type": "show"}),
+        "show_grabonaut" => json!({"type": "show"}),
         _ => return None,
     };
     Some(control::call(client, request).map(|r| (summary_text(name, &r), r)))
@@ -404,7 +404,7 @@ fn summary_text(tool: &str, r: &Value) -> String {
     let head = match tool {
         "add_download" => {
             let n = r["added"].as_array().map_or(0, Vec::len);
-            format!("Added {n} download(s) to Prism.")
+            format!("Added {n} download(s) to GRABONAUT.")
         }
         "list_downloads" => format!("{} download(s).", r["total"]),
         "remove_downloads" => format!(
@@ -420,7 +420,7 @@ fn summary_text(tool: &str, r: &Value) -> String {
             )
         }
         "set_speed_limit" => "No speed limit.".into(),
-        "show_prism" => "Prism's window is in front.".into(),
+        "show_grabonaut" => "GRABONAUT's window is in front.".into(),
         _ => String::new(),
     };
     let body = serde_json::to_string_pretty(r).unwrap_or_default();
@@ -464,7 +464,7 @@ mod tests {
         let c = client();
         let init = handle(&c, json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}})).unwrap();
         assert_eq!(init["result"]["protocolVersion"], "2025-03-26");
-        assert_eq!(init["result"]["serverInfo"]["name"], "prism");
+        assert_eq!(init["result"]["serverInfo"]["name"], "grabonaut");
         let newer = handle(&c, json!({"jsonrpc": "2.0", "id": 2, "method": "initialize", "params": {"protocolVersion": "2099-01-01"}})).unwrap();
         assert_eq!(newer["result"]["protocolVersion"], VERSIONS[0]);
         assert!(

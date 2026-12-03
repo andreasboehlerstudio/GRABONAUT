@@ -498,7 +498,7 @@ async fn video_quality_pick_opens_a_capture_dialog_instead_of_starting() {
     assert!(core.confirm_capture(decision).is_ok());
 }
 
-/// A format picked in the video menu of a site Prism reads (YouTube and the like) opens the
+/// A format picked in the video menu of a site GRABONAUT reads (YouTube and the like) opens the
 /// Download video window with that quality picked ("Only a part", the folder, the options are
 /// there), not the plain file dialog; the download keeps the tab's session (cookies, user agent).
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -753,7 +753,7 @@ async fn downloads_continue_after_restart_for_update() {
     );
 }
 
-/// Four downloads in a queue that runs three at a time, then Prism closes: the id of the one
+/// Four downloads in a queue that runs three at a time, then GRABONAUT closes: the id of the one
 /// that was waiting.
 async fn close_with_one_waiting(
     dir: &Path,
@@ -791,7 +791,7 @@ async fn close_with_one_waiting(
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn waiting_downloads_continue_on_start_only_when_asked() {
-    // #213: "Continue downloads when Prism starts".
+    // #213: "Continue downloads when GRABONAUT starts".
     let server = TestServer::start(ServerConfig::default()).await.unwrap();
     // Off (the default): the waiting one starts paused, like everything else.
     let tmp = tempfile::tempdir().unwrap();
@@ -884,7 +884,7 @@ async fn removing_an_unfinished_download_removes_its_partial_file() {
     wait_downloaded(&core, &id, 512 * 1024).await;
     core.pause_items(std::slice::from_ref(&id));
     wait_paused(&core, &id).await;
-    let part = tmp.path().join("dl").join("gone.bin.prismpart");
+    let part = tmp.path().join("dl").join("gone.bin.grabonautpart");
     assert!(part.exists(), "partial file expected at {}", part.display());
     // Trash, then empty the trash ("delete files" not ticked).
     core.delete_items(std::slice::from_ref(&id), false, false)
@@ -917,7 +917,7 @@ async fn batch_pattern_expands() {
 #[tokio::test]
 async fn stale_extension_reminder_follows_the_install_type() {
     let tmp = tempfile::tempdir().unwrap();
-    // As Prism 1.0.6 left it: the version alone.
+    // As GRABONAUT 1.0.6 left it: the version alone.
     std::fs::create_dir_all(tmp.path().join("data")).unwrap();
     std::fs::write(tmp.path().join("data").join("extension-version"), "1.0.0").unwrap();
     let core = core_in(tmp.path()).await;
@@ -1041,7 +1041,7 @@ async fn browser_downloads_only_a_browser_can_get_are_left_to_it() {
     }
     assert_eq!(left, 6);
 
-    // Other answers are Prism's to show, as before (the dialog explains a 404).
+    // Other answers are GRABONAUT's to show, as before (the dialog explains a 404).
     let reply = core
         .handle(msg(server.url("/status/404"), "gone.zip"))
         .await;
@@ -1158,7 +1158,7 @@ async fn torrent_site() -> String {
 }
 
 /// #20: a browser download of a link to a `.torrent` file failed with "missing torrent source".
-/// Now Prism fetches the `.torrent` file with the browser's cookies and opens "Add torrent"; a
+/// Now GRABONAUT fetches the `.torrent` file with the browser's cookies and opens "Add torrent"; a
 /// link that turns out to be a page is downloaded as a plain file; with the Download File dialog
 /// off the torrent goes straight into the list.
 #[tokio::test]
@@ -1455,7 +1455,7 @@ async fn hub_site() -> HubSite {
     }
 }
 
-/// #29: a gated model from Hugging Face. Without a token Prism says one is needed; with it the
+/// #29: a gated model from Hugging Face. Without a token GRABONAUT says one is needed; with it the
 /// suggested GGUF version goes into the "Hugging Face" queue, which starts, downloads every file
 /// through the redirect (the token goes to the hub only, never to the CDN), checks the SHA-256
 /// and then knows the files are there. A file whose SHA-256 doesn't match fails.
@@ -1710,7 +1710,7 @@ async fn an_expired_link_is_refreshed_and_the_download_resumes_where_it_stopped(
     );
 }
 
-/// GHSA-p4jr-mgjh-7vfr: a settings file from someone else can't make Prism run a program of its
+/// GHSA-p4jr-mgjh-7vfr: a settings file from someone else can't make GRABONAUT run a program of its
 /// choosing (the custom virus scanner, yt-dlp, ffmpeg). Everything else is imported.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn imported_settings_dont_choose_the_programs_prism_runs() {

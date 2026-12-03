@@ -1,14 +1,12 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { BrandTile } from "../components/LogoMark";
 import { openMenuAt } from "../components/MenuHost";
-import { Sparkline } from "../components/Visuals";
+import { Settings2, Puzzle, Sun, Moon, FolderOpen } from "lucide-react";
 import { Icon, type IconName } from "../design/icons";
-import { actions, patchSettings } from "../lib/actions";
-import { api, type IntegrationStatus } from "../lib/api";
-import { formatBytes, formatSpeed } from "../lib/format";
-import { t, tr } from "../lib/i18n";
+import { patchSettings } from "../lib/actions";
+import { api } from "../lib/api";
+import { t, getLanguage } from "../lib/i18n";
 import { categoryIcon, displayName } from "../lib/present";
-import { Ring } from "../lib/ring";
 import { type AppState, counts, useApp, type View } from "../lib/store";
 import { openTools, selectedMediaPaths } from "../lib/tools";
 import { attempt, useUi } from "../lib/ui";
@@ -110,14 +108,15 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="sidebar glass" aria-label={t("Library")}>
+    <aside className="sidebar" aria-label={t("Library")}>
       <div className="brand" data-tauri-drag-region>
-        <BrandTile size={28} />
+        <BrandTile size={36} />
         <span className="brand__name" data-tauri-drag-region>
-          Prism
+          GRABO<span>NAUT</span>
         </span>
       </div>
       <nav className="nav" ref={navRef} data-more-below={moreBelow || undefined} data-more-above={moreAbove || undefined}>
+        <Section title={t("Library")} />
         <NavItem view={{ kind: "all" }} icon="all" label={t("All downloads")} extra={<Count n={c.all} />} />
         <NavItem view={{ kind: "status", id: "unfinished" }} icon="unfinished" label={t("Unfinished")} extra={<Count n={c.unfinished} />} />
         <NavItem view={{ kind: "status", id: "finished" }} icon="finished" label={t("Finished")} extra={<Count n={c.finished} />} />
@@ -167,7 +166,7 @@ export function Sidebar() {
           <span className="side-item__label">{t("AI models")}</span>
         </button>
 
-        <Section title={t("Grabber")} onAdd={() => ui().openSheet({ kind: "grabber", projectId: null })} addLabel={t("New grabber project")} />
+        {(projects.length > 0) && <Section title={t("Grabber")} onAdd={() => ui().openSheet({ kind: "grabber", projectId: null })} addLabel={t("New grabber project")} />}
         {projects.map((p) => (
           <NavItem
             key={p.id}
@@ -192,7 +191,6 @@ export function Sidebar() {
           onContext={(e) => openMenuAt({ x: e.clientX, y: e.clientY }, [{ label: t("Empty trash"), icon: "delete", danger: true, disabled: !c.trash, onSelect: () => void attempt(api.emptyTrash(), t("Could not empty the trash")) }])}
         />
       </nav>
-      <SpeedCard />
       <SideFooter />
     </aside>
   );
@@ -213,95 +211,35 @@ function Section({ title, onAdd, addLabel }: { title: string; onAdd?: () => void
   );
 }
 
-/** Total speed with a 60-sample sparkline (1 sample/s, component-level ring buffer). */
-function SpeedCard() {
-  const ring = useRef(new Ring(60));
-  const [samples, setSamples] = useState<number[]>([]);
-  const limiter = useApp((s) => s.settings?.downloads.speedLimiterEnabled ?? false);
-  const limit = useApp((s) => s.settings?.downloads.speedLimit ?? 0);
-  const [peak, setPeak] = useState(0);
-
-  useEffect(() => {
-    const sample = () => {
-      const total = Object.values(useApp.getState().progress).reduce((sum, p) => sum + (p.speed || 0), 0);
-      ring.current.push(total);
-      setSamples(ring.current.values());
-      setPeak((p) => Math.max(p, total));
-    };
-    sample();
-    const timer = window.setInterval(sample, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const now = samples[samples.length - 1] ?? 0;
-  const [num, unit] = useMemo(() => {
-    const s = formatSpeed(now);
-    if (s === "—") return ["0", "B/s"];
-    const i = s.indexOf(" ");
-    return [s.slice(0, i), s.slice(i + 1)];
-  }, [now]);
-
-  return (
-    <section className="speedcard" aria-label={t("Total speed")}>
-      <div className="speedcard__top">
-        <span className="t-overline">{t("Total speed")}</span>
-      </div>
-      <div className="speedcard__val tnum">
-        {num}
-        <small>{unit}</small>
-      </div>
-      <Sparkline samples={samples.length > 1 ? samples : [0, 0]} />
-      <div className="speedcard__row">
-        <button type="button" className="linklike" onClick={() => void actions.toggleLimiter()} data-tip={t("Toggle speed limiter")} data-kbd="Ctrl L">
-          <Icon name="speed-limiter" size={13} /> {tr("Limit {limit}", { limit: <b>{limiter ? `${formatBytes(limit)}/s` : t("Off")}</b> })}
-        </button>
-        <span>{tr("Peak {speed}", { speed: <b>{formatSpeed(peak)}</b> })}</span>
-      </div>
-    </section>
-  );
-}
-
 function SideFooter() {
-  const [status, setStatus] = useState<IntegrationStatus | null>(null);
-  const theme = useApp((s) => s.settings?.appearance.theme ?? "system");
+  const dir = useApp(s => s.settings?.downloads.defaultDir);
+  const theme = useApp(s => s.settings?.appearance.theme);
+  const dark = theme === "dark" || (theme === "system" && document.documentElement.dataset.theme === "dark");
+  const de = getLanguage() === "de";
+  const [online, setOnline] = useState(false);
   useEffect(() => {
-    const load = () => void api.integrationStatus().then(setStatus, () => setStatus(null));
+    const load = () => void api.integrationStatus().then(s => setOnline(!!s.extensionConnected), () => setOnline(false));
     load();
-    const timer = window.setInterval(load, 30_000);
+    const timer = window.setInterval(load, 25_000);
     return () => window.clearInterval(timer);
   }, []);
-  const ok = !!status?.extensionConnected;
-  // Set up before but quiet now: the browser is closed (the extension says hello on browser
-  // start and every few minutes while it runs). Not a warning: it connects when the browser opens.
-  const closed = !ok && !!status?.lastSeen;
-  const resolved = document.documentElement.dataset.theme;
   return (
-    <div className="side-foot">
-      <button
-        type="button"
-        className="side-foot__status"
-        onClick={() => useUi.getState().openSheet({ kind: "settings", section: "browser" })}
-        data-tip={ok ? t("The browser extension is connected") : closed ? t("Prism connects when your browser is open") : t("Set up browser integration")}
-      >
-        <Icon name="browser" size={15} />
-        <span className="ellipsis">
-          {tr("Browser {status}", {
-            status: <span className={ok ? "text-success" : closed ? "text-tertiary" : "text-warning"}>{status ? (ok ? t("connected") : closed ? t("closed") : t("not connected")) : "…"}</span>,
-          })}
-        </span>
+    <div className="dock">
+      <button type="button" className="side-item" disabled={!dir} data-tip={dir} onClick={() => dir && void attempt(api.openPath(dir))}>
+        <FolderOpen size={16}/>{t("Download folder")}
       </button>
-      <button
-        type="button"
-        className="tb-btn"
-        aria-label={t("Toggle theme")}
-        data-tip={theme === "dark" ? t("Theme: dark") : theme === "light" ? t("Theme: light") : t("Theme: system")}
-        onClick={() => void patchSettings({ appearance: { theme: resolved === "dark" ? "light" : "dark" } })}
-      >
-        <Icon name={resolved === "dark" ? "moon" : "sun"} size={16} />
+      <button type="button" className="side-item" onClick={() => useUi.getState().openSheet({kind:"settings", section:"browser"})}>
+        <Puzzle size={16}/>{de ? "Erweiterung" : "Extension"}<span className={"dock-dot" + (online ? " connected" : "")} data-tip={online ? t("Extension connected") : t("Extension not seen recently")}/>
       </button>
-      <button type="button" className="tb-btn" aria-label={t("Settings")} data-tip={t("Settings")} data-kbd="Ctrl ," onClick={() => useUi.getState().openSheet({ kind: "settings" })}>
-        <Icon name="settings" size={16} />
-      </button>
+      <div className="dock-end">
+        <button type="button" className="side-item" data-kbd="Ctrl ," onClick={() => useUi.getState().openSheet({kind:"settings"})}>
+          <Settings2 size={16}/>{t("Settings")}
+        </button>
+        <button className="tb-btn" type="button" aria-label={t("Toggle theme")} data-tip={t("Toggle theme")}
+          onClick={() => void patchSettings({appearance:{theme:dark ? "light":"dark"}})}>
+          {dark ? <Sun size={16}/> : <Moon size={16}/>}
+        </button>
+      </div>
     </div>
   );
 }

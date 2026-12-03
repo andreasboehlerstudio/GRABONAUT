@@ -4,34 +4,34 @@
 #   bash scripts/linux-smoke.sh            (needs a display: WSLg, X11 or Wayland session)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PRISM_DATA_DIR=/tmp/prism-smoke/data
-DL=/tmp/prism-smoke/dl
-rm -rf /tmp/prism-smoke && mkdir -p "$PRISM_DATA_DIR" "$DL"
+export GRABONAUT_DATA_DIR=/tmp/grabonaut-smoke/data
+DL=/tmp/grabonaut-smoke/dl
+rm -rf /tmp/grabonaut-smoke && mkdir -p "$GRABONAUT_DATA_DIR" "$DL"
 cargo build -q --release -p prism-testserver
-./target/release/prism-testserver --port 18766 >/tmp/prism-smoke/server.log 2>&1 &
+./target/release/prism-testserver --port 18766 >/tmp/grabonaut-smoke/server.log 2>&1 &
 SERVER=$!
-trap 'kill $SERVER 2>/dev/null; pkill -x prism 2>/dev/null || true' EXIT
+trap 'kill $SERVER 2>/dev/null; pkill -x grabonaut 2>/dev/null || true' EXIT
 
 # Pre-seed settings: no capture dialog, downloads go to $DL.
 python3 - <<PY
 import json, sqlite3, subprocess, time, os
 # First start creates the database; then patch settings.
-p = subprocess.Popen(["prism", "--background"], env=dict(os.environ))
+p = subprocess.Popen(["grabonaut", "--background"], env=dict(os.environ))
 for _ in range(100):
-    if os.path.exists("$PRISM_DATA_DIR/ipc.json"): break
+    if os.path.exists("$GRABONAUT_DATA_DIR/ipc.json"): break
     time.sleep(0.1)
 p.terminate(); p.wait(timeout=10)
-db = sqlite3.connect("$PRISM_DATA_DIR/prism.db")
+db = sqlite3.connect("$GRABONAUT_DATA_DIR/grabonaut.db")
 s = {"general": {"showCaptureDialog": False, "showCompletionDialog": False}, "downloads": {"defaultDir": "$DL", "useCategoryFolders": False}, "onboardingDone": True}
 db.execute("INSERT OR REPLACE INTO settings(key, value) VALUES ('settings', ?)", (json.dumps(s),))
 db.commit()
 PY
-rm -f "$PRISM_DATA_DIR/ipc.json"
+rm -f "$GRABONAUT_DATA_DIR/ipc.json"
 
 python3 - <<'PY'
 import hashlib, json, os, struct, subprocess, time, urllib.request
 url = "http://127.0.0.1:18766/file/linux-smoke.bin?size=50331648&seed=9&throttle=8M"
-host = subprocess.Popen(["prism-native-host", "chrome-extension://mmcdeiglkbfbicdjboocmhehodogilfl/"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+host = subprocess.Popen(["grabonaut-native-host", "chrome-extension://lbclplogaofammalmhldadcdmhpppbfl/"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
 def ask(msg):
     data = json.dumps(msg).encode()
     t = time.perf_counter()
@@ -43,9 +43,9 @@ def ask(msg):
 assert ask({"id": "1", "type": "hello", "protocol": 1, "browser": "chrome"})["ok"]   # auto-launches prism
 r = ask({"id": "2", "type": "download", "url": url, "referrer": "https://example.com/", "filename": "linux-smoke.bin", "method": "GET"})
 assert r["accepted"], r
-path = "/tmp/prism-smoke/dl/linux-smoke.bin"
+path = "/tmp/grabonaut-smoke/dl/linux-smoke.bin"
 for _ in range(300):
-    if os.path.exists(path) and os.path.getsize(path) == 50331648 and not os.path.exists(path + ".prismpart"):
+    if os.path.exists(path) and os.path.getsize(path) == 50331648 and not os.path.exists(path + ".grabonautpart"):
         break
     time.sleep(0.2)
 got = hashlib.sha256(open(path, "rb").read()).hexdigest()

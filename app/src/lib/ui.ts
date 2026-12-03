@@ -52,7 +52,7 @@ export interface Toast {
   action?: { label: string; run: () => void };
 }
 
-const LS = "prism.ui";
+const LS = "grabonaut.ui";
 
 interface Persisted {
   bottomOpen: boolean;
@@ -62,7 +62,7 @@ interface Persisted {
 }
 
 function load(): Persisted {
-  const fallback: Persisted = { bottomOpen: true, bottomTab: "connections", bottomHeight: 248, widths: {} };
+  const fallback: Persisted = { bottomOpen: false, bottomTab: "connections", bottomHeight: 204, widths: {} };
   try {
     return { ...fallback, ...JSON.parse(localStorage.getItem(LS) ?? "{}") };
   } catch {

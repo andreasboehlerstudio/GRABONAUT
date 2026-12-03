@@ -68,21 +68,21 @@ function noticeFor(err: NativeError): string {
       return t('videoIntegrationMissing');
     case 'app_not_running':
     case 'app_unreachable':
-      return t('videoPrismNotRunning');
+      return t('videoGRABONAUTNotRunning');
     case 'timeout':
       return t('videoProbeTimeout');
     case 'not_a_video_page':
       return err.message;
     default:
       // yt-dlp's own text is long and technical ("please report this issue…"): console only.
-      console.debug('[prism] probeVideo failed:', err.message);
+      console.debug('[grabonaut] probeVideo failed:', err.message);
       if (/couldn't read the cookies/i.test(err.message)) {
         return t('videoCookiesFailed');
       }
       if (/sign in|log in|logged-in|login required|private/i.test(err.message)) {
         return t('videoLoginRequired');
       }
-      // Prism 1.0.6+ already answers in plain words; older apps pass yt-dlp's text through.
+      // GRABONAUT 1.0.6+ already answers in plain words; older apps pass yt-dlp's text through.
       if (err.code === 'app_error' && !/yt-dlp/i.test(err.message) && err.message.length < 200) return err.message;
       return t('videoFormatsFailed');
   }

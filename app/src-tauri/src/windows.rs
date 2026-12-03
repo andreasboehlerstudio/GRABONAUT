@@ -59,9 +59,9 @@ fn spec(kind: &str) -> Spec {
             ..s(640.0, 600.0, false, true, "Tools")
         },
         "addurl" => s(600.0, 300.0, true, false, "Add URL"),
-        "mini" => s(360.0, 220.0, true, false, "Prism Mini"),
-        "dropzone" => s(112.0, 112.0, true, false, "Prism Drop Zone"),
-        _ => s(720.0, 560.0, false, true, "Prism"),
+        "mini" => s(360.0, 220.0, true, false, "GRABONAUT Mini"),
+        "dropzone" => s(112.0, 112.0, true, false, "GRABONAUT Drop Zone"),
+        _ => s(720.0, 560.0, false, true, "GRABONAUT"),
     }
 }
 
@@ -251,7 +251,7 @@ pub fn apply_zoom(app: &AppHandle, zoom: f64) {
     }
     for (label, w) in app.webview_windows() {
         let _ = w.set_zoom(zoom);
-        // Prism Mini fits itself to its rows (MiniWindow.tsx).
+        // GRABONAUT Mini fits itself to its rows (MiniWindow.tsx).
         if label == "main" || label == "mini" {
             continue;
         }
@@ -465,7 +465,7 @@ pub fn toggle_dropzone(app: &AppHandle) -> tauri::Result<bool> {
 }
 
 /// How long the main window waits hidden in the tray before it is closed to free its web view's
-/// memory (#11: WebView2 keeps 100+ MB that downloads don't need). Opening Prism creates a new
+/// memory (#11: WebView2 keeps 100+ MB that downloads don't need). Opening GRABONAUT creates a new
 /// one; a quick close and reopen keeps the same window.
 #[cfg(not(target_os = "macos"))]
 const RELEASE_HIDDEN_MAIN_AFTER: Duration = Duration::from_secs(60);
@@ -473,7 +473,7 @@ const RELEASE_HIDDEN_MAIN_AFTER: Duration = Duration::from_secs(60);
 /// Set once the user opens the main window, so a newly created one shows itself after its first
 /// paint (see `commands::main_window_starts_visible`).
 pub static MAIN_WANTED: AtomicBool = AtomicBool::new(false);
-/// A new main window is on its way; another "Open Prism" meanwhile has nothing to do.
+/// A new main window is on its way; another "Open GRABONAUT" meanwhile has nothing to do.
 static CREATING_MAIN: AtomicBool = AtomicBool::new(false);
 /// Counts trips to the tray and reopenings: only the latest trip's timer may close the window.
 #[cfg(not(target_os = "macos"))]
@@ -707,7 +707,7 @@ fn create_main(app: &AppHandle) {
 #[cfg(target_os = "macos")]
 static DOCK_HIDDEN: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
-/// macOS (#34): with "Hide the Dock icon" on, Prism has no Dock icon while it waits in the menu
+/// macOS (#34): with "Hide the Dock icon" on, GRABONAUT has no Dock icon while it waits in the menu
 /// bar; while the main window is open the icon is there, so Cmd+Tab and the menu bar work.
 pub fn update_dock(app: &AppHandle, main_open: bool) {
     #[cfg(target_os = "macos")]
@@ -739,7 +739,7 @@ pub fn main_is_open(app: &AppHandle) -> bool {
         .is_some_and(|w| w.is_visible().unwrap_or(false))
 }
 
-/// The main window went to the tray, or Prism started there: after a while the hidden window is
+/// The main window went to the tray, or GRABONAUT started there: after a while the hidden window is
 /// closed to free its memory (#11), and `show_main` creates it again. macOS keeps it.
 pub fn release_main_later(app: &AppHandle) {
     #[cfg(not(target_os = "macos"))]

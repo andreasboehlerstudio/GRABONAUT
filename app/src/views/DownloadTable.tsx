@@ -19,7 +19,7 @@ import { itemMenu } from "./itemMenu";
 import { useVisibleIds } from "./useListing";
 import { showInFolderLabel } from "../lib/platform";
 
-const ROW = { comfortable: 44, compact: 30 } as const;
+const ROW = { comfortable: 56, compact: 30 } as const;
 
 export function DownloadTable() {
   const ids = useVisibleIds();
@@ -180,7 +180,7 @@ export function DownloadTable() {
           startDragSelect(e, ctrl ? before : []);
         }}
       >
-        <Header cols={cols} ids={ids} />
+        {ids.length > 0 && <Header cols={cols} ids={ids} />}
         <div className="table__inner" style={{ height: virt.getTotalSize() }}>
           {virt.getVirtualItems().map((v) => {
             const id = ids[v.index];
@@ -301,7 +301,7 @@ const Row = memo(function Row({ id, index, top, cols, selected, fresh, compact, 
         return (
           <div className="namecell" key="name">
             <span className={`row-lead${missing && compact ? " row-lead--missing" : ""}`} data-tip={missing && compact ? t("Moved or deleted since it was downloaded.") : undefined}>
-              <FileTile item={item} size={compact ? 20 : 28} thumbWidth={compact ? 28 : 44} />
+              <FileTile item={item} size={compact ? 20 : 33} thumbWidth={compact ? 28 : 44} />
             </span>
             <div className="name">
               <div className="name__t" title={item.fileName}>

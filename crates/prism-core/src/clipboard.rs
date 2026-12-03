@@ -52,7 +52,7 @@ impl ClipboardMonitor {
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
         std::thread::Builder::new()
-            .name("prism-clipboard".into())
+            .name("grabonaut-clipboard".into())
             .spawn(move || {
                 let Ok(mut clipboard) = arboard::Clipboard::new() else {
                     tracing::warn!("clipboard unavailable; monitor disabled");

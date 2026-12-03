@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Prism's Linux bundles (deb, rpm, AppImage) + extension packages.
+# Build GRABONAUT's Linux bundles (deb, rpm, AppImage) + extension packages.
 #   bash scripts/build-linux.sh            (from the repo root, on Linux / WSL)
 set -euo pipefail
 cd "$(dirname "$0")/.."

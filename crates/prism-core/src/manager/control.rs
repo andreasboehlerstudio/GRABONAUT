@@ -1,4 +1,4 @@
-//! Requests from AI agents and scripts (#232). `prism-native-host mcp` (an MCP server) and its
+//! Requests from AI agents and scripts (#232). `grabonaut-native-host mcp` (an MCP server) and its
 //! commands (`add`, `list`, ...) send them to `/v1/control` as `{"type": ..., ...}`; the reply is
 //! `{"ok": true, ...}` or `{"ok": false, "error": {"code", "message"}}`.
 //!
@@ -32,14 +32,14 @@ impl Core {
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_string();
-        let app = json!({"name": "Prism", "version": crate::APP_VERSION});
+        let app = json!({"name": "GRABONAUT", "version": crate::APP_VERSION});
         let enabled = self.settings().automation.enabled;
         if ty == "info" {
             return json!({"ok": true, "app": app, "enabled": enabled});
         }
         if !enabled {
             return json!({"ok": false, "error": {"code": "disabled", "message":
-                "Prism doesn't let agents and scripts control it: turn it on in Prism › Settings › MCP & CLI."}});
+                "GRABONAUT doesn't let agents and scripts control it: turn it on in GRABONAUT › Settings › MCP & CLI."}});
         }
         tracing::info!("agent/command line: {ty}");
         let reply = match ty.as_str() {
@@ -249,7 +249,7 @@ impl Core {
                 return Err(fail(
                     "unsupported",
                     format!(
-                        "{url} is a Hugging Face model page: give the address of one of its files, or download the model in Prism's model window"
+                        "{url} is a Hugging Face model page: give the address of one of its files, or download the model in GRABONAUT's model window"
                     ),
                 ));
             }
@@ -315,7 +315,7 @@ impl Core {
             return Err(fail(
                 "unsupported",
                 format!(
-                    "{url} is a playlist: give the address of one of its videos, or download it in Prism's Download video window"
+                    "{url} is a playlist: give the address of one of its videos, or download it in GRABONAUT's Download video window"
                 ),
             ));
         }

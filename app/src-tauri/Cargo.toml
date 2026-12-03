@@ -4,11 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Prism Download Manager"
-default-run = "prism"
+description = "GRABONAUT Download Manager"
+default-run = "grabonaut"
 
 [[bin]]
-name = "prism"
+name = "grabonaut"
 path = "src/main.rs"
 
 [build-dependencies]
@@ -26,10 +26,10 @@ tauri-plugin-dialog = "2.8"
 tauri-plugin-opener = "2.7"
 tauri-plugin-window-state = "2.5"
 tauri-plugin-global-shortcut = "2.4"
-tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 window-vibrancy = "0.8"
 tokio = { workspace = true }
+reqwest = { workspace = true, features = ["form", "multipart"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 anyhow = { workspace = true }

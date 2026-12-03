@@ -42,13 +42,13 @@ const site = await listen((path) => {
     return html('<div style="height:100vh;overflow:clip"><main style="padding-top:205px"><video id="first" preload="none"></video></main></div>');
   }
 });
-const profile = await mkdtemp(join(tmpdir(), 'prism-video-overlay-'));
-const chromePath = process.env.PRISM_E2E_CHROME_PATH;
+const profile = await mkdtemp(join(tmpdir(), 'grabonaut-video-overlay-'));
+const chromePath = process.env.GRABONAUT_E2E_CHROME_PATH;
 let context;
 
 const frames = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-const overlay = (scope) => scope.locator('[data-prism-video-button] .wrap.show');
-const menu = (scope) => scope.locator('[data-prism-video-button] .menu.open');
+const overlay = (scope) => scope.locator('[data-grabonaut-video-button] .wrap.show');
+const menu = (scope) => scope.locator('[data-grabonaut-video-button] .menu.open');
 const show = async (scope, id) => {
   await scope.locator(id).hover();
   await overlay(scope).waitFor();
@@ -57,7 +57,7 @@ const show = async (scope, id) => {
 try {
   context = await chromium.launchPersistentContext(profile, {
     ...(chromePath ? { executablePath: chromePath } : { channel: 'chromium' }),
-    headless: process.env.PRISM_E2E_HEADED !== '1',
+    headless: process.env.GRABONAUT_E2E_HEADED !== '1',
     viewport: { width: 800, height: 650 },
     args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`],
   });
@@ -67,9 +67,9 @@ try {
   const feed = `${site.origin}/feed`;
   await page.goto(feed);
   await show(page, '#first');
-  await overlay(page).getByRole('button', { name: 'Hide Prism for this video' }).press('Enter');
+  await overlay(page).getByRole('button', { name: 'Hide GRABONAUT for this video' }).press('Enter');
   await overlay(page).waitFor({ state: 'hidden' });
-  assert.equal(await page.locator('[data-prism-video-button] .wrap[inert]').count(), 1);
+  assert.equal(await page.locator('[data-grabonaut-video-button] .wrap[inert]').count(), 1);
 
   // Replace the post and change its video URL, as feeds do when quality changes.
   await page.locator('#first').evaluate((video) => {
@@ -91,7 +91,7 @@ try {
   await page.locator('#first').click({ button: 'right' });
   await sw.evaluate(async (url) => {
     const [tab] = await chrome.tabs.query({ url });
-    await globalThis.__prism.handleMenuClick({ menuItemId: 'prism-link', mediaType: 'video', srcUrl: 'blob:fixture', pageUrl: url }, tab);
+    await globalThis.__grabonaut.handleMenuClick({ menuItemId: 'grabonaut-link', mediaType: 'video', srcUrl: 'blob:fixture', pageUrl: url }, tab);
   }, feed);
   await menu(page).waitFor();
   await page.keyboard.press('Escape');
@@ -144,7 +144,7 @@ try {
   const bounds = await menu(page).boundingBox();
   assert.ok(bounds.x >= 7 && bounds.x + bounds.width <= 253 && bounds.y >= 7);
   assert.ok(bounds.y + bounds.height <= (await overlay(page).boundingBox()).y);
-  await overlay(page).getByRole('button', { name: 'Hide Prism for this video' }).click();
+  await overlay(page).getByRole('button', { name: 'Hide GRABONAUT for this video' }).click();
   await overlay(page).waitFor({ state: 'hidden' });
   await page.mouse.move(90, 242);
   await frames(page);
@@ -156,23 +156,23 @@ try {
 
   // Keep one real content-script request pending while opening the second video's menu.
   await sw.evaluate(async () => {
-    const key = 'prism.state';
+    const key = 'grabonaut.state';
     const state = (await chrome.storage.local.get(key))[key];
     await chrome.storage.local.set({ [key]: { ...state, settings: { ...state?.settings, videoSites: ['127.0.0.1'] } } });
-    const native = globalThis.__prism.native;
+    const native = globalThis.__grabonaut.native;
     const request = native.request.bind(native);
-    globalThis.pendingPrismProbes = new Map();
+    globalThis.pendingGRABONAUTProbes = new Map();
     native.request = (msg, opts) => msg.type === 'probeVideo'
-      ? new Promise((resolve) => globalThis.pendingPrismProbes.set(new URL(msg.pageUrl).pathname, resolve))
+      ? new Promise((resolve) => globalThis.pendingGRABONAUTProbes.set(new URL(msg.pageUrl).pathname, resolve))
       : request(msg, opts);
   });
   const finishProbe = (path, title) => sw.evaluate(async ({ path, title }) => {
     const deadline = Date.now() + 5000;
-    while (!globalThis.pendingPrismProbes.has(path) && Date.now() < deadline) {
+    while (!globalThis.pendingGRABONAUTProbes.has(path) && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    const finish = globalThis.pendingPrismProbes.get(path);
-    if (!finish) throw new Error(`Prism did not request ${path}`);
+    const finish = globalThis.pendingGRABONAUTProbes.get(path);
+    if (!finish) throw new Error(`GRABONAUT did not request ${path}`);
     finish({ title, formats: [{ id: '720p', label: title, kind: 'video' }] });
   }, { path, title });
 
@@ -181,7 +181,7 @@ try {
   await show(page, '#first');
   await overlay(page).getByRole('button', { name: 'Download' }).click();
   await menu(page).getByText('Finding qualities…').waitFor();
-  await overlay(page).getByRole('button', { name: 'Hide Prism for this video' }).click();
+  await overlay(page).getByRole('button', { name: 'Hide GRABONAUT for this video' }).click();
   await show(page, '#second');
   await overlay(page).getByRole('button', { name: 'Download' }).click();
   await finishProbe('/posts/second', 'Second post result');

@@ -1,4 +1,4 @@
-/** Styles for the in-page video button (inside a shadow root). Dark liquid glass. */
+/** Styles for the in-page video button (inside a shadow root). GRABONAUT dark theme. */
 export const VIDEO_BUTTON_CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; }
@@ -16,7 +16,7 @@ export const VIDEO_BUTTON_CSS = `
 .wrap.show .pill, .wrap.show .dismiss, .wrap.show .menu { pointer-events: auto; }
 .controls { display: flex; align-items: center; gap: 4px; }
 .glass {
-  background: linear-gradient(180deg, rgba(40,44,58,.62), rgba(18,20,28,.70));
+  background: rgba(16,18,23,.94);
   -webkit-backdrop-filter: blur(18px) saturate(170%);
   backdrop-filter: blur(18px) saturate(170%);
   border: 1px solid rgba(255,255,255,.14);
@@ -36,18 +36,18 @@ export const VIDEO_BUTTON_CSS = `
 }
 .pill:hover, .pill[aria-expanded="true"], .dismiss:hover {
   border-color: rgba(255,255,255,.26);
-  background: linear-gradient(180deg, rgba(58,64,86,.70), rgba(24,27,38,.78));
-  box-shadow: 0 12px 34px rgba(0,0,0,.42), 0 0 0 3px rgba(120,140,255,.18), 0 1px 0 rgba(255,255,255,.28) inset;
+  background: #272b34;
+  box-shadow: 0 12px 34px rgba(0,0,0,.42), 0 0 0 3px rgba(255,100,30,.21), 0 1px 0 rgba(255,255,255,.28) inset;
 }
 .pill:focus-visible, .dismiss:focus-visible {
-  outline: 2px solid #b8c3ff; outline-offset: 2px;
+  outline: 2px solid #ff8449; outline-offset: 2px;
 }
 .pill .label { font-weight: 600; }
 .pill .chev { opacity: .7; display: inline-flex; transition: transform .15s ease; }
 .pill[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .pill.done { border-color: rgba(79,224,163,.55); }
 .pill.err { border-color: rgba(255,107,139,.6); }
-.prism-mark { display: block; filter: drop-shadow(0 0 6px rgba(150,170,255,.35)); }
+.grabonaut-mark { display: block; filter: drop-shadow(0 0 6px rgba(0,0,0,.20)); }
 .menu {
   position: absolute; left: var(--menu-x); top: calc(100% + 6px);
   width: var(--menu-width); max-height: var(--menu-height); overflow: auto;
@@ -68,21 +68,21 @@ export const VIDEO_BUTTON_CSS = `
   color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
 .item:hover, .item:focus-visible { background: rgba(255,255,255,.09); outline: none; }
-.item .ic { flex: none; display: inline-flex; color: #a9b6ff; }
+.item .ic { flex: none; display: inline-flex; color: #ff8449; }
 .item .tx { flex: 1; min-width: 0; }
 .item .l { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item .d { display: block; margin-top: 2px; font-size: 11px; color: rgba(243,245,251,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.item .go { opacity: 0; color: #cfd6ff; display: inline-flex; transition: opacity .12s; }
+.item .go { opacity: 0; color: #ff8449; display: inline-flex; transition: opacity .12s; }
 .item:hover .go { opacity: 1; }
 .note { margin: 4px; padding: 8px 10px; border-radius: 9px; font-size: 11.5px; line-height: 1.4; color: #ffd9a8; background: rgba(255,170,60,.10); border: 1px solid rgba(255,170,60,.18); }
 .empty, .loading { padding: 14px 10px; color: rgba(243,245,251,.65); display: flex; align-items: center; gap: 10px; }
-.spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); border-top-color: #b8c3ff; animation: r .7s linear infinite; }
+.spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); border-top-color: #ff8449; animation: r .7s linear infinite; }
 @keyframes r { to { transform: rotate(360deg); } }
-/* Compact (#215): a small round Prism button; its close button shows on hover, as a badge. */
+/* Compact (#215): a small round GRABONAUT button; its close button shows on hover, as a badge. */
 .wrap.compact .controls { position: relative; }
 .wrap.compact .pill { width: 34px; height: 34px; padding: 0; gap: 0; justify-content: center; }
 .wrap.compact .pill .label, .wrap.compact .pill .chev { display: none; }
-.wrap.compact .prism-mark { width: 20px; height: 20px; }
+.wrap.compact .grabonaut-mark { width: 20px; height: 20px; }
 .wrap.compact .dismiss {
   position: absolute; top: -6px; left: -6px; width: 18px; height: 18px;
   opacity: 0; transform: scale(.7); transition: opacity .12s ease, transform .12s ease;

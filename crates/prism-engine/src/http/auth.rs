@@ -248,7 +248,7 @@ mod tests {
     #[test]
     fn digest_response_format() {
         let a = AuthState::new(Some(creds(AuthScheme::Auto)));
-        let ch = r#"Digest realm="prism", qop="auth", algorithm=MD5, nonce="abc", opaque="o""#;
+        let ch = r#"Digest realm="grabonaut", qop="auth", algorithm=MD5, nonce="abc", opaque="o""#;
         assert_eq!(a.on_challenge(&[ch.into()]), ChallengeAction::Retry);
         let url = Url::parse("http://h/file/a?x=1").unwrap();
         let h1 = a.authorization("GET", &url).unwrap();

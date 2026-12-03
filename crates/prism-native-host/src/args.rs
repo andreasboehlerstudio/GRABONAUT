@@ -2,8 +2,8 @@
 //! subcommands.
 //!
 //! Browsers start the host with:
-//! * Chromium: `prism-native-host chrome-extension://<id>/` (on Windows also `--parent-window=<HWND>`)
-//! * Firefox: `prism-native-host <path to manifest.json> <extension id>`
+//! * Chromium: `grabonaut-native-host chrome-extension://<id>/` (on Windows also `--parent-window=<HWND>`)
+//! * Firefox: `grabonaut-native-host <path to manifest.json> <extension id>`
 //!
 //! Anything whose first argument is not one of our subcommand keywords is
 //! treated as a browser invocation, so a browser can never trigger a subcommand.
@@ -39,7 +39,7 @@ pub enum Invocation {
     },
     /// `mcp`: the MCP server for AI agents (#232).
     Mcp,
-    /// `add`, `list`, ...: Prism from the command line (#232); the command and what follows it.
+    /// `add`, `list`, ...: GRABONAUT from the command line (#232); the command and what follows it.
     Command(Vec<String>),
     Help,
     Version,
@@ -52,20 +52,20 @@ pub const COMMANDS: &[&str] = &[
 ];
 
 pub const USAGE: &str = "\
-prism-native-host — Prism browser integration bridge
+grabonaut-native-host — GRABONAUT browser integration bridge
 
 USAGE (normally started by the browser through native messaging):
-  prism-native-host register   [--browsers all|chrome,edge,...] [--extension-id-chrome <id>]...
+  grabonaut-native-host register   [--browsers all|chrome,edge,...] [--extension-id-chrome <id>]...
                                [--extension-id-firefox <id>]... [--manifest-dir <dir>] [--host-path <exe>]
-  prism-native-host unregister [--browsers all|...] [--manifest-dir <dir>]
-  prism-native-host status     [--browsers all|...] [--manifest-dir <dir>] [--host-path <exe>]
-  prism-native-host --version | --help
+  grabonaut-native-host unregister [--browsers all|...] [--manifest-dir <dir>]
+  grabonaut-native-host status     [--browsers all|...] [--manifest-dir <dir>] [--host-path <exe>]
+  grabonaut-native-host --version | --help
 
 Browsers: chrome, chromium, edge, brave, vivaldi, opera, chrome-for-testing, firefox, zen, waterfox, all.
 `status` prints a JSON array of per-browser registration states.
 
-Prism from the command line and for AI agents: `prism-native-host add <url>`, `list`, `mcp`, ...
-(`prism-native-host help commands` lists them).";
+GRABONAUT from the command line and for AI agents: `grabonaut-native-host add <url>`, `list`, `mcp`, ...
+(`grabonaut-native-host help commands` lists them).";
 
 fn is_subcommand(s: &str) -> bool {
     matches!(
@@ -205,19 +205,19 @@ mod tests {
     #[test]
     fn firefox_invocation_is_host() {
         let inv = classify(&v(&[
-            r"C:\Users\u\AppData\Roaming\Prism\native-messaging\dev.prism.host.firefox.json",
-            "prism@prismdl.site",
+            r"C:\Users\u\AppData\Roaming\GRABONAUT\native-messaging\dev.grabonaut.host.firefox.json",
+            "{d74d8020-92cf-4910-93ed-b0844b33f1cd}",
         ]))
         .unwrap();
         assert_eq!(
             inv,
             Invocation::Host {
-                caller: Some("prism@prismdl.site".into())
+                caller: Some("{d74d8020-92cf-4910-93ed-b0844b33f1cd}".into())
             }
         );
         let inv = classify(&v(&[
-            "/home/u/.mozilla/native-messaging-hosts/dev.prism.host.json",
-            "prism@prismdl.site",
+            "/home/u/.mozilla/native-messaging-hosts/dev.grabonaut.host.json",
+            "{d74d8020-92cf-4910-93ed-b0844b33f1cd}",
         ]))
         .unwrap();
         assert!(matches!(inv, Invocation::Host { .. }));

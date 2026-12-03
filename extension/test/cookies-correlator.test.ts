@@ -72,7 +72,7 @@ describe('Correlator', () => {
 
   it('classifies disconnect messages', () => {
     expect(classifyDisconnect('Specified native messaging host not found.')).toBe('host_missing');
-    expect(classifyDisconnect('No such native application dev.prism.host')).toBe('host_missing');
+    expect(classifyDisconnect('No such native application dev.grabonaut.host')).toBe('host_missing');
     expect(classifyDisconnect('Access to the specified native messaging host is forbidden.')).toBe('host_forbidden');
     expect(classifyDisconnect('Native host has exited.')).toBe('host_exited');
     expect(classifyDisconnect(undefined)).toBe('disconnected');

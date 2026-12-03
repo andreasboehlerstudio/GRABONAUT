@@ -111,7 +111,7 @@ function lookup(key: string, vars?: Vars): string {
 
 /** The text for `key` in the current language, with `{name}` placeholders filled in. */
 export function t(key: string, vars?: Vars): string {
-  const text = lookup(key, vars);
+  const text = lookup(key, vars).replaceAll("Prism", "GRABONAUT");
   return vars ? text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : text;
 }
 
@@ -121,7 +121,7 @@ export const tk = (key: string): string => key;
 /** Like `t`, but placeholders can be React nodes (links, bold text, buttons). */
 export function tr(key: string, vars: Record<string, ReactNode>): ReactNode {
   const count = vars.count;
-  const text = lookup(key, typeof count === "number" || typeof count === "string" ? { count } : undefined);
+  const text = lookup(key, typeof count === "number" || typeof count === "string" ? { count } : undefined).replaceAll("Prism", "GRABONAUT");
   return text.split(/(\{\w+\})/).map((part, i) => {
     const name = /^\{(\w+)\}$/.exec(part)?.[1];
     return createElement(Fragment, { key: i }, name && name in vars ? vars[name] : part);

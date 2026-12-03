@@ -110,7 +110,7 @@ export function normalizeSettings(input: unknown, base: CaptureSettings = DEFAUL
   };
 }
 
-/** Persisted extension state (chrome.storage.local key `prism.state`). */
+/** Persisted extension state (chrome.storage.local key `grabonaut.state`). */
 export interface StoredState {
   settings: CaptureSettings;
   /** Popup toggle: temporarily pause capture (local only). */
@@ -120,7 +120,7 @@ export interface StoredState {
   appVersion?: string;
 }
 
-export const STATE_KEY = 'prism.state';
+export const STATE_KEY = 'grabonaut.state';
 
 export function defaultState(): StoredState {
   return { settings: { ...DEFAULT_SETTINGS }, paused: false, settingsSource: 'app' };

@@ -7,8 +7,8 @@
 //! never count as the browser extension.
 //!
 //! Before it sends anything, the host makes sure the server on that port is this app and not
-//! another program that took the port after Prism quit without removing `ipc.json`
-//! (GHSA-p4jr-mgjh-7vfr): `GET /v1/health` with an `X-Prism-Challenge` header is answered with
+//! another program that took the port after GRABONAUT quit without removing `ipc.json`
+//! (GHSA-p4jr-mgjh-7vfr): `GET /v1/health` with an `X-Grabonaut-Challenge` header is answered with
 //! a `proof`, an HMAC of the challenge under the token, which only a holder of the token can
 //! compute. `challenge: true` in `ipc.json` tells the host to ask; without it (an older app)
 //! the host goes on as before.
@@ -44,13 +44,13 @@ pub struct IpcInfo {
     pub token: String,
     pub pid: u32,
     pub version: String,
-    /// `/v1/health` answers an `X-Prism-Challenge` with a `proof` (see the module docs).
+    /// `/v1/health` answers an `X-Grabonaut-Challenge` with a `proof` (see the module docs).
     #[serde(default)]
     pub challenge: bool,
 }
 
 /// Header of a health check that asks the app to prove it holds the token.
-pub const CHALLENGE_HEADER: &str = "x-prism-challenge";
+pub const CHALLENGE_HEADER: &str = "x-grabonaut-challenge";
 
 /// Longest challenge answered (the host sends 64 hex digits).
 const MAX_CHALLENGE: usize = 128;
@@ -195,12 +195,12 @@ async fn health(
     headers: HeaderMap,
 ) -> (StatusCode, Json<serde_json::Value>) {
     // Health is unauthenticated on purpose (the host polls it while launching the app),
-    // but only reveals that Prism runs; the version is shown to authenticated callers.
+    // but only reveals that GRABONAUT runs; the version is shown to authenticated callers.
     let authed = authorized(&state, &headers);
     let mut body = if authed {
-        serde_json::json!({"ok": true, "app": "prism", "version": env!("CARGO_PKG_VERSION")})
+        serde_json::json!({"ok": true, "app": "grabonaut", "version": env!("CARGO_PKG_VERSION")})
     } else {
-        serde_json::json!({"ok": true, "app": "prism"})
+        serde_json::json!({"ok": true, "app": "grabonaut"})
     };
     // The proof that this is the app that wrote ipc.json. It reveals nothing of the token, and
     // the host asks with a new random challenge each time, so answers collected now are no use
@@ -360,10 +360,10 @@ mod tests {
         };
         // Without a challenge, as before (and no version without the token).
         let plain = get(None).await;
-        assert_eq!(plain, serde_json::json!({"ok": true, "app": "prism"}));
+        assert_eq!(plain, serde_json::json!({"ok": true, "app": "grabonaut"}));
         let challenge = "a".repeat(64);
         let proven = get(Some(&challenge)).await;
-        assert_eq!(proven["app"], "prism");
+        assert_eq!(proven["app"], "grabonaut");
         assert_eq!(
             proven["proof"].as_str().unwrap(),
             health_proof(&info.token, &challenge)

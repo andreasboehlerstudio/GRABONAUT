@@ -19,8 +19,7 @@ export function StatusBar() {
   const proxy = useApp((s) => s.settings?.proxy);
   const dir = useApp((s) => s.settings?.downloads.defaultDir ?? "");
   const bottomOpen = useUi((s) => s.bottomOpen);
-  // The sidebar shows the total speed and the browser's state; only the compact view, which has
-  // no sidebar, shows them here (two readouts of the same thing disagreed now and then).
+  // Show the rate here when there is no room for the graph.
   const compact = useApp((s) => s.settings?.appearance.compactView ?? false);
   const [free, setFree] = useState<number | null>(null);
   const [next, setNext] = useState<[string, string | null][]>([]);
@@ -55,12 +54,10 @@ export function StatusBar() {
 
   return (
     <footer className="statusbar glass blur-md edge-top">
-      {compact && (
-        <span className="sb down" data-tip={t("Total download speed")}>
-          <Icon name="arrow-down" size={12} strokeWidth={2.2} />
-          <b>{speed ? formatSpeed(speed) : "0 B/s"}</b>
-        </span>
-      )}
+      <span className={compact ? "sb down" : "sb down speed-fallback"} data-tip={t("Total download speed")}>
+        <Icon name="arrow-down" size={12} strokeWidth={2.2} />
+        <b>{speed ? formatSpeed(speed) : "0 B/s"}</b>
+      </span>
       <span className="sb">{tr("{active} active · {queued} queued", { active: <b>{c.active}</b>, queued: <b>{c.queued}</b> })}</span>
       {running.length > 0 && (
         <span className="sb">

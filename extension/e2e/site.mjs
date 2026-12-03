@@ -7,10 +7,10 @@ const ZIP_SIZE = 2 * 1024 * 1024;
 const MP4_SIZES = { 'clip.mp4': 300 * 1024, 'ad.mp4': 900 * 1024, 'post-720p.mp4': 500 * 1024, 'post-640p.mp4': 400 * 1024, 'post-360p.mp4': 200 * 1024 };
 
 const page = (origin) => `<!doctype html>
-<html><head><meta charset="utf-8"><title>Prism e2e page</title>
+<html><head><meta charset="utf-8"><title>GRABONAUT e2e page</title>
 <style>body{font:15px system-ui;margin:24px;background:#fafafa} video{display:block;background:#123;margin:40px 0}</style></head>
 <body>
-  <h1>Prism e2e</h1>
+  <h1>GRABONAUT e2e</h1>
   <p id="sel">Selection: <a id="sel-link" href="/files/selected.7z">selected archive</a> and text link ${origin}/files/plain-text.iso here.</p>
   <p><a id="zip" href="/files/test.zip">Download test.zip</a> · <a id="pdf-page" href="/about.html">About page</a> · <a href="https://example.org/ext.rar">external rar</a></p>
   <p><img src="/img/a.png" alt="first" width="40" height="40"> <img src="/img/b.png" alt="second" width="40" height="40"></p>
@@ -21,7 +21,7 @@ const page = (origin) => `<!doctype html>
 // Like a LinkedIn feed: video.js players (`video.vjs-tech`), the post lists its qualities in
 // `data-sources` and plays one of them; a promoted post autoplays muted above it.
 const feed = () => `<!doctype html>
-<html><head><meta charset="utf-8"><title>Feed | Prism e2e</title>
+<html><head><meta charset="utf-8"><title>Feed | GRABONAUT e2e</title>
 <style>body{font:15px system-ui;margin:24px;background:#f4f2ee} .post{background:#fff;margin:0 0 40px;padding:12px;width:640px} video{display:block;background:#123}</style></head>
 <body>
   <div class="post" data-urn="urn:li:fsd_update:(urn:li:activity:7000000000000000001,MAIN_FEED,EMPTY,DEFAULT,false)"><p>Promoted</p>
@@ -39,7 +39,7 @@ const feed = () => `<!doctype html>
 const commentary = (kind, id) =>
   `translatable-commentary-FeTranslationUrn(contentUrnCommentUrn=null, contentUrnGroupPostUrn=null, contentUrnShareUrn=${kind === 'share' ? `ContentUrnShareUrn(shareUrn=ShareUrn(shareId=${id}))` : 'null'}, contentUrnUgcPostUrn=${kind === 'ugc' ? `ContentUrnUgcPostUrn(userGeneratedContentPostUrn=UserGeneratedContentPostUrn(userGeneratedContentId=${id}))` : 'null'}, detectedLocale=, targetLocale=en)`;
 const cards = () => `<!doctype html>
-<html><head><meta charset="utf-8"><title>Search | Prism e2e</title>
+<html><head><meta charset="utf-8"><title>Search | GRABONAUT e2e</title>
 <style>body{margin:0;font:15px system-ui} main{position:fixed;inset:0;overflow:auto;padding:24px} [role=listitem]{background:#fff;margin:0 0 40px;padding:12px;width:640px} video{display:block;background:#123}</style></head>
 <body><main id="workspace"><div role="list">
   <div role="listitem" componentkey="update-card-focusa1FeedType_FLAGSHIP_SEARCH">
@@ -61,7 +61,7 @@ const cards = () => `<!doctype html>
 // Like an X timeline (a "video site" in step 2c): each post is an <article> with links to the
 // author's profile and to the post itself; the page URL names no single video.
 const timeline = () => `<!doctype html>
-<html><head><meta charset="utf-8"><title>Home | Prism e2e</title>
+<html><head><meta charset="utf-8"><title>Home | GRABONAUT e2e</title>
 <style>body{font:15px system-ui;margin:24px} article{margin:0 0 40px;width:640px} video{display:block;background:#123}</style></head>
 <body>
   <article><a href="/alice">Alice</a> · <a href="/alice/status/111">2h</a> <a href="/hashtag/cats">#cats</a>
@@ -77,7 +77,7 @@ const timeline = () => `<!doctype html>
 // A player that loads HLS manifests from script (as hls.js does): `src` is the manifest path on this
 // host, or a full URL (another host: the cross-site case); a second one on `/slow/` hangs in the app.
 const hlsPage = (src) => `<!doctype html>
-<html><head><meta charset="utf-8"><title>HLS player | Prism e2e</title></head>
+<html><head><meta charset="utf-8"><title>HLS player | GRABONAUT e2e</title></head>
 <body style="margin:24px"><video id="hv" width="640" height="360" muted style="display:block;background:#123"></video>
 <script>fetch(${JSON.stringify(src)}, { mode: 'no-cors' }); fetch('/hls/slow/master.m3u8');</script>
 <p style="height:600px">filler</p></body></html>`;
@@ -104,7 +104,7 @@ export async function startSite() {
     if (url.pathname === '/blob.html') {
       // A player that plays from a blob: URL (as MSE players do): there is no URL to hand over.
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(`<!doctype html><meta charset="utf-8"><title>Blob player | Prism e2e</title>
+      return res.end(`<!doctype html><meta charset="utf-8"><title>Blob player | GRABONAUT e2e</title>
 <body style="margin:24px"><video id="b" width="640" height="360" muted></video>
 <script>fetch('/media/clip.mp4').then((r) => r.blob()).then((b) => { document.getElementById('b').src = URL.createObjectURL(b); });</script>`);
     }
@@ -116,7 +116,7 @@ export async function startSite() {
     // view with history.pushState and plays more there.
     if (url.pathname === '/spa.html' || url.pathname.startsWith('/spa/')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(`<!doctype html><meta charset="utf-8"><title>SPA | Prism e2e</title>
+      return res.end(`<!doctype html><meta charset="utf-8"><title>SPA | GRABONAUT e2e</title>
 <video id="a" src="/media/post-720p.mp4" width="320" height="180" muted preload="auto"></video>
 <video id="b" src="/media/post-360p.mp4" width="320" height="180" muted preload="auto"></video>
 <video id="c" src="/media/clip.mp4?spa=1" width="320" height="180" muted preload="auto"></video>

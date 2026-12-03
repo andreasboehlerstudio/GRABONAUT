@@ -8,7 +8,7 @@
 use reqwest::header::{CONTENT_LENGTH, CONTENT_TYPE};
 use scraper::{Html, Selector};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -187,6 +187,57 @@ fn file_name(url: &Url) -> String {
 
 /// Links found in one HTML document: `(pages to follow, candidate files)`.
 pub fn extract_links(base: &Url, html: &str, include_embedded: bool) -> (Vec<Url>, Vec<Url>) {
+    extract_document(base, html, include_embedded, &mut HashMap::new())
+}
+
+// A source type or Content-Type can identify a signed media endpoint without
+// an extension. Only add a suffix to the suggested filename, never to the URL.
+fn media_extension(mime: &str) -> Option<&'static str> {
+    match mime.split(';').next()?.trim().to_ascii_lowercase().as_str() {
+        "application/vnd.apple.mpegurl"
+        | "application/x-mpegurl"
+        | "application/mpegurl"
+        | "audio/mpegurl"
+        | "audio/x-mpegurl" => Some("m3u8"),
+        "application/dash+xml" => Some("mpd"),
+        "video/mp4" => Some("mp4"),
+        "video/webm" => Some("webm"),
+        "video/quicktime" => Some("mov"),
+        "audio/mp4" => Some("m4a"),
+        "audio/mpeg" => Some("mp3"),
+        "audio/ogg" => Some("ogg"),
+        _ => None,
+    }
+}
+
+impl FoundFile {
+    pub(crate) fn manifest_extension(&self) -> Option<&'static str> {
+        if let Some(ext @ ("m3u8" | "mpd")) = self.mime.as_deref().and_then(media_extension) {
+            return Some(ext);
+        }
+        let ext = self.file_name.rsplit_once('.')?.1;
+        ["m3u8", "mpd"]
+            .into_iter()
+            .find(|s| s.eq_ignore_ascii_case(ext))
+    }
+}
+
+fn media_file_name(url: &Url, mime: Option<&str>) -> String {
+    let name = file_name(url);
+    if let Some(ext) = mime.and_then(media_extension)
+        && HTML_EXTENSIONS.contains(&extension(url).as_str())
+    {
+        return format!("{name}.{ext}");
+    }
+    name
+}
+
+fn extract_document(
+    base: &Url,
+    html: &str,
+    include_embedded: bool,
+    media_types: &mut HashMap<Url, String>,
+) -> (Vec<Url>, Vec<Url>) {
     let doc = Html::parse_document(html);
     // A <base href> changes how relative links resolve.
     let base = Selector::parse("base[href]")
@@ -217,22 +268,48 @@ pub fn extract_links(base: &Url, html: &str, include_embedded: bool) -> (Vec<Url
     }
     if include_embedded {
         let media = Selector::parse(
-            "img[src], img[data-src], video[src], audio[src], source[src], embed[src]",
+            r#"img[src], img[data-src], video[src], video[data-src], audio[src], audio[data-src],
+               source[src], source[data-src], embed[src], video[data-hls], video[data-dash],
+               meta[property="og:video"], meta[property="og:video:url"],
+               meta[property="og:video:secure_url"], meta[name="twitter:player:stream"],
+               link[rel="preload"][as="video"], link[rel="preload"][as="audio"]"#,
         )
         .expect("valid selector");
         for el in doc.select(&media) {
             let v = el.value();
-            let attr = v.attr("src").or_else(|| v.attr("data-src")).unwrap_or("");
-            if let Ok(u) = base.join(attr.trim())
-                && matches!(u.scheme(), "http" | "https")
-            {
-                embedded.push(u);
+            for key in [
+                "src",
+                "data-src",
+                "data-hls",
+                "data-dash",
+                "content",
+                "href",
+            ] {
+                let Some(raw) = v.attr(key).map(str::trim).filter(|s| !s.is_empty()) else {
+                    continue;
+                };
+                if let Ok(mut u) = base.join(raw)
+                    && matches!(u.scheme(), "http" | "https")
+                {
+                    u.set_fragment(None);
+                    let mime = match key {
+                        "data-hls" => Some("application/vnd.apple.mpegurl"),
+                        "data-dash" => Some("application/dash+xml"),
+                        _ => v.attr("type"),
+                    };
+                    if let Some(mime) = mime.filter(|m| media_extension(m).is_some()) {
+                        media_types.insert(u.clone(), mime.to_owned());
+                    }
+                    embedded.push(u);
+                }
             }
         }
         let srcset = Selector::parse("img[srcset], source[srcset]").expect("valid selector");
         for el in doc.select(&srcset) {
             for part in el.value().attr("srcset").unwrap_or("").split(',') {
-                if let Some(Ok(u)) = part.split_whitespace().next().map(|p| base.join(p)) {
+                if let Some(Ok(u)) = part.split_whitespace().next().map(|p| base.join(p))
+                    && matches!(u.scheme(), "http" | "https")
+                {
                     embedded.push(u);
                 }
             }
@@ -399,8 +476,13 @@ pub async fn crawl(
                     });
                 }
                 Ok((final_url, Some(html), _)) => {
-                    let (links, embedded) =
-                        extract_links(&final_url, &html, config.include_embedded);
+                    let mut media_types = HashMap::new();
+                    let (links, embedded) = extract_document(
+                        &final_url,
+                        &html,
+                        config.include_embedded,
+                        &mut media_types,
+                    );
                     let mut candidates: Vec<Url> = embedded;
                     for link in links {
                         if excluded(&link) {
@@ -417,7 +499,12 @@ pub async fn crawl(
                         }
                     }
                     for file in candidates {
-                        if !is_wanted_file(&file)
+                        let mime = media_types.get(&file);
+                        let wanted_media = mime
+                            .and_then(|m| media_extension(m))
+                            .is_some_and(|ext| wanted.is_empty() || wanted.contains(ext));
+                        if excluded(&file)
+                            || (!wanted_media && !is_wanted_file(&file))
                             || (!config.files_any_host && !in_scope(config.scope, &start, &file))
                         {
                             continue;
@@ -425,10 +512,10 @@ pub async fn crawl(
                         if seen_files.insert(file.to_string()) {
                             files += 1;
                             let found = FoundFile {
-                                file_name: file_name(&file),
+                                file_name: media_file_name(&file, mime.map(String::as_str)),
                                 url: file.to_string(),
                                 size: None,
-                                mime: None,
+                                mime: mime.cloned(),
                                 referer: final_url.to_string(),
                                 depth,
                             };
@@ -448,7 +535,7 @@ pub async fn crawl(
                         files += 1;
                         send(GrabberEvent::FileFound {
                             file: FoundFile {
-                                file_name: file_name(&final_url),
+                                file_name: media_file_name(&final_url, Some(&ctype)),
                                 url: final_url.to_string(),
                                 size: None,
                                 mime: Some(ctype),
@@ -500,6 +587,10 @@ pub async fn fetch_sizes(
         let cookies = cookies.to_string();
         let start = start.cloned();
         async move {
+            // A manifest's Content-Length measures the playlist, not the media.
+            if f.manifest_extension().is_some() {
+                return f;
+            }
             let mut req = client
                 .head(&f.url)
                 .header(reqwest::header::REFERER, &f.referer);
@@ -521,7 +612,11 @@ pub async fn fetch_sizes(
                     .headers()
                     .get(CONTENT_TYPE)
                     .and_then(|v| v.to_str().ok())
-                    .map(String::from);
+                    .map(String::from)
+                    .or(f.mime);
+                if f.manifest_extension().is_some() {
+                    f.size = None;
+                }
             }
             f
         }
@@ -560,6 +655,50 @@ mod tests {
         assert!(!in_scope(Scope::SameHost, &start, &same_domain));
         assert!(in_scope(Scope::SubPath, &start, &sub));
         assert!(!in_scope(Scope::SubPath, &start, &outside));
+    }
+
+    #[tokio::test]
+    async fn collects_typed_media_lazy_sources_and_open_graph_video() {
+        let (port, _) = cookie_recorder(|_| {
+            r#"<meta property="og:video" content="/intro.mp4">
+               <video data-hls="/master?sig=a%2Bb"><source type="application/dash+xml" src="/play?id=7"></video>
+               <video data-src="movie.webm"></video><source src="/skip.mpd">
+               <source type="video/mp4" src="/content">
+               <link rel="preload" as="video" href="/clip.m3u8">
+               <source type="application/dash+xml" src="data:application/dash+xml,not-a-url">"#.into()
+        }).await;
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        let cfg = GrabberConfig {
+            start_url: format!("http://127.0.0.1:{port}/"),
+            extensions: vec!["mp4".into(), "webm".into(), "mpd".into(), "m3u8".into()],
+            include_embedded: true,
+            exclude: vec!["skip".into()],
+            depth: 0,
+            ..Default::default()
+        };
+        crawl(cfg, CancelFlag::default(), tx).await;
+        let mut files = Vec::new();
+        while let Ok(ev) = rx.try_recv() {
+            if let GrabberEvent::FileFound { file } = ev {
+                files.push(file);
+            }
+        }
+        assert_eq!(
+            files
+                .iter()
+                .map(|f| f.file_name.as_str())
+                .collect::<Vec<_>>(),
+            [
+                "intro.mp4",
+                "master.m3u8",
+                "play.mpd",
+                "movie.webm",
+                "content.mp4",
+                "clip.m3u8"
+            ]
+        );
+        assert!(files[1].url.ends_with("/master?sig=a%2Bb"));
+        assert!(files[2].url.ends_with("/play?id=7"));
     }
 
     #[tokio::test]

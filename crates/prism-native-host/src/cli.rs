@@ -1,34 +1,34 @@
-//! Prism from the command line (#232): `prism-native-host add <url>`, `list`, `wait`, ... talk
-//! to the running app (started in the background when needed). They work once Prism's Settings ›
-//! MCP & CLI allows it. `--json` prints Prism's answer as JSON for scripts.
+//! GRABONAUT from the command line (#232): `grabonaut-native-host add <url>`, `list`, `wait`, ... talk
+//! to the running app (started in the background when needed). They work once GRABONAUT's Settings ›
+//! MCP & CLI allows it. `--json` prints GRABONAUT's answer as JSON for scripts.
 
 use crate::control::{self, human_bytes, parse_rate};
 use serde_json::{Value, json};
 use std::time::Duration;
 
 pub const USAGE: &str = "\
-Prism from the command line (turn it on in Prism › Settings › MCP & CLI)
+GRABONAUT from the command line (turn it on in GRABONAUT › Settings › MCP & CLI)
 
   add <url>... [--folder <dir>] [--name <file name>] [--later | --queue <queue>]
                [--quality best|audio|<height>] [--wait]
                                  Download links (files, video pages, magnet links)
   list [--status all|active|unfinished|finished|failed|paused|queued|trash]
        [--search <text>] [--limit <n>]
-                                 The downloads in Prism's list, newest first
+                                 The downloads in GRABONAUT's list, newest first
   get <id>                       One download: its state, progress and file
   wait <id>... [--timeout <seconds>]
                                  Wait until downloads finish (exit code 0 when all did)
   pause <id>... | --all          Pause downloads
   resume <id>... | --all         Start or resume downloads
   remove <id>...                 Take downloads off the list (their files stay)
-  stats                          How much Prism downloaded
+  stats                          How much GRABONAUT downloaded
   limit <rate> | off             Speed limit for all downloads, e.g. 2M or 500K (per second)
   queues                         The queues
   queue start|stop <queue>       Start or stop a queue
-  open                           Show Prism's window
+  open                           Show GRABONAUT's window
   mcp                            Run as an MCP server for AI agents (stdio)
 
-Add --json to any command for Prism's answer as JSON.";
+Add --json to any command for GRABONAUT's answer as JSON.";
 
 struct Args {
     words: Vec<String>,
@@ -137,13 +137,13 @@ pub fn run(args: &[String]) -> i32 {
             0
         }
         Err(e) => {
-            eprintln!("Prism: {e}");
+            eprintln!("GRABONAUT: {e}");
             1
         }
     }
 }
 
-/// The request for `command`, checked before Prism is asked anything.
+/// The request for `command`, checked before GRABONAUT is asked anything.
 fn request_for(command: &str, a: &Args) -> Result<Value, String> {
     let ids = || -> Result<Value, String> {
         if a.words.is_empty() {
@@ -254,7 +254,7 @@ fn wait_all(client: &crate::ipc::AppClient, ids: &[String], a: &Args) -> i32 {
                 }
             }
             Err(e) => {
-                eprintln!("Prism: {e}");
+                eprintln!("GRABONAUT: {e}");
                 code = 1;
             }
         }

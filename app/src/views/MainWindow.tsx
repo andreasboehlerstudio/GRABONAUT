@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
-import { handleDrop } from "../lib/drop";
+import { Importer, openImport } from "./Importer";
+import { FlightDeck } from "./FlightDeck";
 import { win } from "../lib/win";
 import { Icon } from "../design/icons";
 import { actions } from "../lib/actions";
@@ -9,8 +10,6 @@ import { t } from "../lib/i18n";
 import { useApp } from "../lib/store";
 import { attempt, toast, useUi } from "../lib/ui";
 import { BottomPane } from "./BottomPane";
-import { useWhatsNew } from "./sheets/WhatsNewSheet";
-import { ConnectBanner } from "./BrowserConnect";
 import { Dialogs } from "./dialogs/Dialogs";
 import { DownloadTable } from "./DownloadTable";
 import { Onboarding } from "./Onboarding";
@@ -19,7 +18,6 @@ import { Sheets } from "./Sheets";
 import { Sidebar } from "./Sidebar";
 import { StatusBar } from "./StatusBar";
 import { TitleRow } from "./TitleRow";
-import { UpdateBanner } from "./UpdateBanner";
 import { Toolbar } from "./Toolbar";
 import { listIds } from "./useListing";
 import { IS_MAC, shortcutKey } from "../lib/platform";
@@ -71,7 +69,7 @@ export function MainWindow() {
   useGlobalShortcuts();
   useCoreNotifications();
   useMissingFiles();
-  useWhatsNew();
+
 
   // ---- drag & drop of links / .torrent files anywhere on the window -------------------
   const onDragOver = (e: React.DragEvent) => {
@@ -88,7 +86,10 @@ export function MainWindow() {
   const onDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     useUi.getState().setDragOver(false);
-    await handleDrop(e.dataTransfer);
+    const files = Array.from(e.dataTransfer.files);
+    const text = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+    if (files.length) openImport(files.every(f => /\.(torrent|magnet)$/i.test(f.name)) ? "torrent" : "container", files);
+    else if (text.trim()) openImport("links", undefined, text);
   };
 
   return (
@@ -96,11 +97,8 @@ export function MainWindow() {
       {!compact && <Sidebar />}
       <main className="sheet" style={{ ["--bottom-h" as string]: detailsOpen ? `${bottomHeight}px` : "0px" }}>
         <Toolbar />
+        {!compact && <FlightDeck />}
         <TitleRow />
-        <div className="banner-stack">
-          <UpdateBanner />
-          {!compact && <ConnectBanner onOpen={() => useUi.getState().openSheet({ kind: "settings", section: "browser" })} />}
-        </div>
         <DownloadTable />
         {!compact && <BottomPane />}
         <StatusBar />
@@ -114,11 +112,12 @@ export function MainWindow() {
                 <Icon name="download" size={30} strokeWidth={1.5} />
               </span>
               <b>{t("Drop to download")}</b>
-              <span>{t("Links, magnet links and .torrent files")}</span>
+              <span>{"URL · DLC · JDownloader · .torrent · Magnet"}</span>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+      <Importer />
       <Sheets />
       <Dialogs />
       <Onboarding />
@@ -157,7 +156,10 @@ function useGlobalShortcuts() {
       const sel = useApp.getState().selection;
       let handled = true;
       if (ctrl && e.shiftKey && k === "m") actions.toggleMini();
-      else if (ctrl && k === "n") actions.openAddUrl();
+      else if (ctrl && k === "n") openImport();
+      else if (ctrl && k === "v" && !isTyping(e.target)) {
+        void navigator.clipboard.readText().then(text => openImport("links", undefined, text), () => openImport());
+      }
       else if (ctrl && (k === "k" || k === "f")) ui.focusSearch();
       else if (ctrl && k === ",") ui.openSheet({ kind: "settings" });
       else if (ctrl && k === "l") void actions.toggleLimiter();

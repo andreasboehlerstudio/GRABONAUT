@@ -1,0 +1,375 @@
+{
+  "extensionName": {
+    "message": "GRABONAUT Download-Manager"
+  },
+  "extensionDescription": {
+    "message": "Lade Dateien, Videos und Links mit dem GRABONAUT Download-Manager herunter."
+  },
+  "extensionOptions": {
+    "message": "GRABONAUT · Einstellungen der Erweiterung"
+  },
+  "downloadManager": {
+    "message": "Download-Manager"
+  },
+  "connected": {
+    "message": "Verbunden"
+  },
+  "checking": {
+    "message": "Prüfe Verbindung…"
+  },
+  "notConnected": {
+    "message": "Getrennt"
+  },
+  "integrationMissing": {
+    "message": "Browser-Integration fehlt"
+  },
+  "grabonautUnreachable": {
+    "message": "GRABONAUT ist nicht erreichbar"
+  },
+  "repairHint": {
+    "message": "Öffne in GRABONAUT die Einstellungen, wähle „Browser-Integration“ und klicke auf „Reparieren“."
+  },
+  "startOrRepairHint": {
+    "message": "Starte GRABONAUT oder repariere die Browser-Integration in den Einstellungen. Bis dahin übernimmt der Browser die Downloads."
+  },
+  "details": {
+    "message": "Details zu $value1$",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "startGRABONAUT": {
+    "message": "GRABONAUT starten"
+  },
+  "retry": {
+    "message": "Erneut prüfen"
+  },
+  "captureDownloads": {
+    "message": "Downloads übernehmen"
+  },
+  "disabledInSettings": {
+    "message": "In den Einstellungen deaktiviert"
+  },
+  "capturePaused": {
+    "message": "Pausiert · Der Browser übernimmt Downloads"
+  },
+  "matchingOpenInGRABONAUT": {
+    "message": "Passende Dateien öffnen sich in GRABONAUT"
+  },
+  "pauseCapture": {
+    "message": "Übernahme pausieren"
+  },
+  "mediaOnPage": {
+    "message": "Medien auf dieser Seite"
+  },
+  "download": {
+    "message": "Herunterladen"
+  },
+  "noMedia": {
+    "message": "Noch keine Medien erkannt"
+  },
+  "playMediaHint": {
+    "message": "Starte ein Video oder einen Audiotrack auf dieser Seite. Die verfügbaren Medien erscheinen dann hier."
+  },
+  "allLinks": {
+    "message": "Alle Links"
+  },
+  "allImages": {
+    "message": "Alle Bilder"
+  },
+  "allVideos": {
+    "message": "Alle Videos"
+  },
+  "openGRABONAUT": {
+    "message": "GRABONAUT öffnen"
+  },
+  "options": {
+    "message": "Optionen"
+  },
+  "sentToGRABONAUT": {
+    "message": "An GRABONAUT gesendet"
+  },
+  "sentOne": {
+    "message": "1 Eintrag an GRABONAUT gesendet"
+  },
+  "sentMany": {
+    "message": "$value1$ Einträge an GRABONAUT gesendet",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingFound": {
+    "message": "Auf dieser Seite wurde nichts gefunden"
+  },
+  "somethingWentWrong": {
+    "message": "Aktion fehlgeschlagen"
+  },
+  "extensionRestarting": {
+    "message": "Die Erweiterung startet neu. Versuche es gleich noch einmal."
+  },
+  "browserIntegration": {
+    "message": "GRABONAUT · Browser-Integration"
+  },
+  "settingsFollowApp": {
+    "message": "Die Einstellungen stammen aus der App."
+  },
+  "syncFromGRABONAUT": {
+    "message": "Aus App übernehmen"
+  },
+  "captureHint": {
+    "message": "Übergibt passende Downloads aus dem Browser an GRABONAUT."
+  },
+  "showVideoButton": {
+    "message": "Download-Schaltfläche auf Videos zeigen"
+  },
+  "showVideoButtonHint": {
+    "message": "Bewege die Maus über ein Video, um die Schaltfläche einzublenden."
+  },
+  "smallButton": {
+    "message": "Kompakte Schaltfläche"
+  },
+  "smallButtonHint": {
+    "message": "Zeigt nur das GRABONAUT-Symbol, damit das Video möglichst frei bleibt."
+  },
+  "bypassKey": {
+    "message": "Taste für den Browser-Download"
+  },
+  "bypassKeyHint": {
+    "message": "Halte diese Taste beim Anklicken eines Links gedrückt, um die Datei im Browser herunterzuladen."
+  },
+  "none": {
+    "message": "Keine"
+  },
+  "captureFileTypes": {
+    "message": "Dateitypen übernehmen"
+  },
+  "captureFileTypesHint": {
+    "message": "Trenne die Endungen mit Leerzeichen. Platzhalter wie $value1$ sind erlaubt.",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "captureMimeTypes": {
+    "message": "MIME-Typen übernehmen"
+  },
+  "captureMimeTypesHint": {
+    "message": "Ein Eintrag pro Zeile. Einträge mit $value1$, $value2$ oder $value3$ am Ende gelten als Präfixe.",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      },
+      "value2": {
+        "content": "$2"
+      },
+      "value3": {
+        "content": "$3"
+      }
+    }
+  },
+  "minSize": {
+    "message": "Mindestgröße (KB)"
+  },
+  "minSizeHint": {
+    "message": "Kleinere Dateien bleiben im Browser, wenn ihre Größe bekannt ist. Bei 0 gibt es keine Mindestgröße."
+  },
+  "excludeSites": {
+    "message": "Diese Seiten immer ausnehmen"
+  },
+  "excludeSitesHint": {
+    "message": "Ein Eintrag pro Zeile, etwa $value1$, $value2$ oder $value3$.",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      },
+      "value2": {
+        "content": "$2"
+      },
+      "value3": {
+        "content": "$3"
+      }
+    }
+  },
+  "videoSites": {
+    "message": "Videoqualität über GRABONAUT auswählen"
+  },
+  "videoSitesHint": {
+    "message": "Auf diesen Seiten fragt die Video-Schaltfläche die verfügbaren Formate bei der App ab."
+  },
+  "resetDefaults": {
+    "message": "Zurücksetzen"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "localOverridesApp": {
+    "message": "Aktuell gelten die Einstellungen von GRABONAUT$value1$. Speichern legt eigene Einstellungen für diesen Browser fest.",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usingLocalSettings": {
+    "message": "Die lokalen Einstellungen sind aktiv. „Aus App übernehmen“ synchronisiert sie wieder mit der App."
+  },
+  "saved": {
+    "message": "Gespeichert."
+  },
+  "couldNotSave": {
+    "message": "Speichern fehlgeschlagen."
+  },
+  "defaultsRestored": {
+    "message": "Voreinstellungen wiederhergestellt. Klicke auf „Speichern“, um sie zu übernehmen."
+  },
+  "askingGRABONAUT": {
+    "message": "Frage GRABONAUT ab…"
+  },
+  "settingsSynced": {
+    "message": "Einstellungen aus GRABONAUT übernommen."
+  },
+  "syncFailed": {
+    "message": "GRABONAUT ist nicht erreichbar ($value1$). Läuft die App?",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noAnswer": {
+    "message": "keine Antwort"
+  },
+  "downloadWithGRABONAUT": {
+    "message": "Mit GRABONAUT herunterladen"
+  },
+  "downloadSelectionWithGRABONAUT": {
+    "message": "Links der Auswahl mit GRABONAUT herunterladen"
+  },
+  "downloadAllLinksWithGRABONAUT": {
+    "message": "Alle Links mit GRABONAUT herunterladen"
+  },
+  "downloadAllImagesWithGRABONAUT": {
+    "message": "Alle Bilder mit GRABONAUT herunterladen"
+  },
+  "downloadAllVideosWithGRABONAUT": {
+    "message": "Alle Videos mit GRABONAUT herunterladen"
+  },
+  "downloadThisVideo": {
+    "message": "Dieses Video mit GRABONAUT herunterladen"
+  },
+  "hideGRABONAUTForVideo": {
+    "message": "GRABONAUT für dieses Video ausblenden"
+  },
+  "hideGRABONAUTUntilReload": {
+    "message": "Für dieses Video bis zum Neuladen der Seite ausblenden"
+  },
+  "findingQualities": {
+    "message": "Suche Videoformate…"
+  },
+  "bestQuality": {
+    "message": "Beste Qualität"
+  },
+  "downloadBeforeList": {
+    "message": "Jetzt laden, ohne auf die Liste zu warten"
+  },
+  "detected": {
+    "message": "Erkannt"
+  },
+  "overlayRestarting": {
+    "message": "Die Erweiterung startet neu. Versuche es gleich noch einmal."
+  },
+  "thisVideo": {
+    "message": "Dieses Video"
+  },
+  "video": {
+    "message": "Video"
+  },
+  "audioOnly": {
+    "message": "Nur Audio"
+  },
+  "audio": {
+    "message": "Audio"
+  },
+  "stream": {
+    "message": "Stream"
+  },
+  "otherStreams": {
+    "message": "Weitere Streams auf dieser Seite"
+  },
+  "streamsOnPage": {
+    "message": "Streams auf dieser Seite"
+  },
+  "noStreams": {
+    "message": "Noch kein Stream erkannt. Starte die Wiedergabe und versuche es erneut."
+  },
+  "sending": {
+    "message": "Sende…"
+  },
+  "grabonautUnavailable": {
+    "message": "GRABONAUT nicht verfügbar"
+  },
+  "failed": {
+    "message": "Fehlgeschlagen"
+  },
+  "couldNotReachGRABONAUT": {
+    "message": "GRABONAUT ist nicht erreichbar"
+  },
+  "badgeUnreachable": {
+    "message": "nicht erreichbar"
+  },
+  "badgeMissing": {
+    "message": "Browser-Integration fehlt"
+  },
+  "downloadKept": {
+    "message": "Download bleibt im Browser ($value1$)",
+    "placeholders": {
+      "value1": {
+        "content": "$1"
+      }
+    }
+  },
+  "videoIntegrationMissing": {
+    "message": "Öffne in GRABONAUT die Einstellungen zur Browser-Integration, um sie einzurichten."
+  },
+  "videoGRABONAUTNotRunning": {
+    "message": "GRABONAUT läuft nicht. Angezeigt werden die auf dieser Seite erkannten Streams."
+  },
+  "videoProbeTimeout": {
+    "message": "Die Analyse dauert zu lange. Angezeigt werden die auf dieser Seite erkannten Streams."
+  },
+  "videoCookiesFailed": {
+    "message": "GRABONAUT konnte die Browser-Cookies nicht lesen. Angezeigt werden die auf der Seite erkannten Streams."
+  },
+  "videoLoginRequired": {
+    "message": "Dieses Video erfordert eine Anmeldung. Melde dich in diesem Browser auf der Seite an und versuche es erneut."
+  },
+  "videoFormatsFailed": {
+    "message": "GRABONAUT konnte die Formate nicht ermitteln. Einige der erkannten Streams enthalten nur Bild oder nur Ton."
+  },
+  "videoSiteExcluded": {
+    "message": "GRABONAUT ist auf dieser Seite deaktiviert."
+  },
+  "videoNoFormats": {
+    "message": "GRABONAUT hat keine herunterladbaren Formate gefunden."
+  },
+  "videoDeclined": {
+    "message": "GRABONAUT hat das Video abgelehnt"
+  },
+  "mediaGone": {
+    "message": "Das Medium ist nicht mehr auf der Seite verfügbar."
+  },
+  "clearMedia": {
+    "message": "Leeren"
+  },
+  "clearMediaHint": {
+    "message": "Leert die Liste. Sobald die Seite weitere Medien abspielt, erscheinen sie hier."
+  },
+  "quality": {
+    "message": "Qualität"
+  }
+}

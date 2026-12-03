@@ -1,6 +1,6 @@
 import { localizeDocument, t } from '../shared/i18n';
 import { api, sendInternal } from '../shared/api';
-import { prismMark } from '../shared/icons';
+import { grabonautMark } from '../shared/icons';
 import type { CaptureSettings } from '../shared/protocol';
 import { DEFAULT_SETTINGS, STATE_KEY, type StoredState, normalizeState } from '../shared/settings';
 
@@ -10,7 +10,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const form = $<HTMLFormElement>('form');
 const status = $<HTMLSpanElement>('status');
 
-$('mark').innerHTML = prismMark(40);
+$('mark').innerHTML = grabonautMark(40);
 
 function setStatus(text: string, kind: '' | 'ok' | 'bad' = ''): void {
   status.textContent = text;
@@ -71,7 +71,7 @@ $('reset').addEventListener('click', () => {
 });
 
 $('sync').addEventListener('click', async () => {
-  setStatus(t('askingPrism'));
+  setStatus(t('askingGRABONAUT'));
   const r = await sendInternal<{ ok: boolean; state?: StoredState; error?: string }>({ kind: 'syncSettings' });
   if (r?.ok && r.state) {
     fill(r.state.settings, r.state);

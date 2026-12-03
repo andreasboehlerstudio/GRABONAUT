@@ -1,6 +1,6 @@
 //! # prism-engine
 //!
-//! The download engine of Prism: dynamic multi-connection HTTP(S) and FTP(S) downloads with
+//! The download engine of GRABONAUT: dynamic multi-connection HTTP(S) and FTP(S) downloads with
 //! IDM-style work stealing, crash-safe resume, live speed limiting, mirrors, authentication,
 //! proxies, checksums, plus HLS and DASH stream downloads.
 //!

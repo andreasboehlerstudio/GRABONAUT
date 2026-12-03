@@ -1,4 +1,3 @@
-import { checkForUpdates } from "../UpdateBanner";
 import { TOOLBAR_TOOLS } from "../Toolbar";
 import { BrowserConnect, useExtensionStatus } from "../BrowserConnect";
 import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -292,9 +291,6 @@ function SectionBody({ id, s }: { id: string; s: Settings }) {
             {mac && (
               <Toggle title={t("Hide the Dock icon")} hint={t("While Prism waits in the menu bar. The icon is back while its window is open")} value={s.general.hideDockIcon} onChange={(v) => save({ general: { hideDockIcon: v } })} />
             )}
-          </Group>
-          <Group title={t("Updates")}>
-            <Toggle title={t("Check for updates automatically")} hint={t("Prism asks before installing; it restarts by itself and your downloads continue")} value={s.general.checkUpdates} onChange={(v) => save({ general: { checkUpdates: v } })} />
           </Group>
           <Group title={t("Windows")}>
             <Toggle title={t("Show the Download File dialog")} hint={t("Off = new downloads start immediately with default settings")} value={s.general.showCaptureDialog} onChange={(v) => save({ general: { showCaptureDialog: v } })} />
@@ -610,7 +606,7 @@ function SectionBody({ id, s }: { id: string; s: Settings }) {
 // ---- sections with more logic -------------------------------------------------------
 
 const ACCENTS = [
-  ["prism", "Prism", "#6461f2", "#5653ea"],
+  ["prism", "Signal", "#ff641e", "#ce4600"],
   ["cyan", tk("Cyan"), "#36c5e6", "#0b7fa0"],
   ["emerald", tk("Emerald"), "#2fc489", "#087f53"],
   ["amber", tk("Amber"), "#f2b54a", "#a86200"],
@@ -1034,9 +1030,7 @@ function BrowserIntegration() {
           </b>
           <div className="t-small">
             {status?.extensionOutdated
-              ? status.extensionInstallType === "development"
-                ? t("This one was added by hand and doesn't update by itself. Prism's extension is now in the Chrome Web Store: remove this one and add it from the store (steps below).")
-                : t("Browsers don't reload an unpacked extension's files by themselves. Click ↻ Reload next to Prism on the extensions page, or restart the browser; if it stays old, remove it and load it again from the folder below.")
+              ? t("Browsers don't reload an unpacked extension's files by themselves. Click ↻ Reload next to Prism on the extensions page, or restart the browser; if it stays old, remove it and load it again from the folder below.")
               : status?.lastSeen
                 ? t("Last message {date}", { date: formatDate(status.lastSeen) })
                 : t("Install the extension, then open any web page.")}
@@ -1284,7 +1278,7 @@ function Advanced({ s }: { s: Settings }) {
   const date = new Date().toISOString().slice(0, 10);
   const json = [{ name: "JSON", extensions: ["json"] }];
   const exp = async (kind: "list" | "settings" | "diagnostics") => {
-    const name = kind === "list" ? `prism-downloads-${date}.json` : kind === "settings" ? `prism-settings-${date}.json` : `prism-diagnostics-${date}.zip`;
+    const name = kind === "list" ? `grabonaut-downloads-${date}.json` : kind === "settings" ? `grabonaut-settings-${date}.json` : `grabonaut-diagnostics-${date}.zip`;
     const path = await pickSavePath(name, kind === "diagnostics" ? [{ name: "Zip", extensions: ["zip"] }] : json);
     if (!path) return;
     const job = kind === "list" ? api.exportList(path) : kind === "settings" ? api.exportSettings(path) : api.exportDiagnostics(path);
@@ -1383,7 +1377,7 @@ function CodeRow({ title, hint, code }: { title: string; hint?: ReactNode; code:
 }
 
 /** AI agents (MCP) and scripts (the command line) control Prism through its helper program
- *  (prism-native-host), once the user lets them (#232). */
+ *  (grabonaut-native-host), once the user lets them (#232). */
 function Automation({ s }: { s: Settings }) {
   const [host, setHost] = useState<string | null>(null);
   useEffect(() => {
@@ -1392,13 +1386,13 @@ function Automation({ s }: { s: Settings }) {
       () => undefined,
     );
   }, []);
-  const path = host || "prism-native-host";
-  const mcp = JSON.stringify({ mcpServers: { prism: { command: path, args: ["mcp"] } } }, null, 2).replace(/\[\s+"mcp"\s+\]/, '["mcp"]');
+  const path = host || "grabonaut-native-host";
+  const mcp = JSON.stringify({ mcpServers: { grabonaut: { command: path, args: ["mcp"] } } }, null, 2).replace(/\[\s+"mcp"\s+\]/, '["mcp"]');
   const examples = [
-    "prism-native-host add https://example.com/file.zip --wait",
-    "prism-native-host list --status active",
-    "prism-native-host limit 2M",
-    "prism-native-host help commands",
+    "grabonaut-native-host add https://example.com/file.zip --wait",
+    "grabonaut-native-host list --status active",
+    "grabonaut-native-host limit 2M",
+    "grabonaut-native-host help commands",
   ].join("\n");
   return (
     <>
@@ -1412,7 +1406,7 @@ function Automation({ s }: { s: Settings }) {
       </Group>
       <Group title={t("AI agents (MCP)")}>
         <CodeRow title={t("MCP server")} hint={t("Add this to your agent's MCP settings (Claude, Cursor, VS Code and other apps with MCP).")} code={mcp} />
-        <CodeRow title="Claude Code" code={`claude mcp add prism -- "${path}" mcp`} />
+        <CodeRow title="Claude Code" code={`claude mcp add grabonaut -- "${path}" mcp`} />
         <Row title={t("What agents can do")} hint={t("Download files, videos and magnet links, follow downloads and wait for them, pause, resume, take them off the list, start queues, set a speed limit and read statistics.")} />
       </Group>
       <Group title={t("Command line")}>
@@ -1467,21 +1461,19 @@ function About() {
   return (
     <div className="about">
       <BrandTile size={72} />
-      <h2>Prism</h2>
+      <h2>GRABONAUT</h2>
       <p className="text-secondary">{t("Version {version}", { version })}</p>
       <div className="inline" style={{ justifyContent: "center" }}>
-        <button type="button" className="btn" onClick={() => void checkForUpdates(true)}>
-          <Icon name="refresh-url" size={15} /> {t("Check for updates")}
-        </button>
         <button type="button" className="btn btn--ghost" onClick={() => useUi.getState().openSheet({ kind: "whatsnew" })}>
           <Icon name="star" size={15} /> {t("What's new")}
         </button>
       </div>
-      <p className="lead">{t("One beam, many rays. A fast multi-connection download manager with browser integration, video downloading, queues, a scheduler and a site grabber.")}</p>
+      <p className="lead">HTTP(S) · FTP(S) · BitTorrent · HLS · DASH · JDownloader · DLC</p>
       <button type="button" className="linkbtn about__star" onClick={() => void openUrl(REPO_URL)}>
-        {t("Prism is open source. Star it on GitHub")}
+        {getLocale() === "de" ? "Basisprojekt auf GitHub" : "Upstream project on GitHub"}
       </button>
-      <p className="t-small text-tertiary">{t("Inter and JetBrains Mono are used under the SIL Open Font License. yt-dlp, ffmpeg and librqbit are separate projects under their own licenses.")}</p>
+      <p className="t-small text-secondary">MIT · Copyright © 2026 Jan Sechovec and Prism contributors</p>
+      <p className="t-small text-tertiary">Manrope · {t("Inter and JetBrains Mono are used under the SIL Open Font License. yt-dlp, ffmpeg and librqbit are separate projects under their own licenses.")}</p>
     </div>
   );
 }

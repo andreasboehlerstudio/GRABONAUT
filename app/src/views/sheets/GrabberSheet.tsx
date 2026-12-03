@@ -1,22 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Radio, ScanSearch, Video } from "lucide-react";
 import { Checkbox, Field, ListField, NumberField, Segmented, Stepper, Switch, TextField } from "../../components/Controls";
 import { ProgressBar } from "../../components/Visuals";
 import { Icon, type IconName } from "../../design/icons";
 import { api, onCoreEvent } from "../../lib/api";
 import { fileExtension, formatBytes, hostOf } from "../../lib/format";
-import { t, tk, tr } from "../../lib/i18n";
+import { getLanguage, t, tk, tr } from "../../lib/i18n";
 import { fileVisual } from "../../lib/present";
 import { useApp } from "../../lib/store";
 import type { FoundFile, GrabberConfig, GrabberProject, GrabberScope } from "../../lib/types";
 import { attempt, toast, useUi } from "../../lib/ui";
 import { pickFolder } from "../../lib/win";
+import { mediaRoute, streamLabel, videoExtensions } from "./grabberMedia";
 
 type Step = 0 | 1 | 2 | 3;
 const STEPS = [tk("Start page"), tk("Rules"), tk("Crawl"), tk("Download")];
 
 export const PRESETS: { id: string; label: string; icon: IconName; exts: string[] }[] = [
   { id: "images", label: tk("Images"), icon: "images", exts: ["jpg", "jpeg", "png", "gif", "webp", "avif", "svg", "tif", "tiff", "bmp"] },
-  { id: "video", label: tk("Video"), icon: "video", exts: ["mp4", "mkv", "webm", "mov", "avi", "m4v"] },
+  { id: "video", label: tk("Video"), icon: "video", exts: videoExtensions },
+  { id: "streams", label: "HLS + DASH", icon: "activity", exts: ["m3u8", "mpd"] },
   { id: "audio", label: tk("Audio"), icon: "music", exts: ["mp3", "m4a", "flac", "wav", "ogg", "opus"] },
   { id: "documents", label: tk("Documents"), icon: "documents", exts: ["pdf", "epub", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt"] },
   { id: "archives", label: tk("Archives"), icon: "compressed", exts: ["zip", "rar", "7z", "tar", "gz", "xz", "zst"] },
@@ -53,7 +56,10 @@ interface Live {
 
 export function GrabberSheet({ projectId }: { projectId?: string | null }) {
   const existing = useApp((s) => (projectId ? s.grabberProjects.find((p) => p.id === projectId) : undefined));
-  const [step, setStep] = useState<Step>(existing?.results.files?.length ? 3 : 0);
+  const [step, setStep] = useState<Step>(existing?.results.running ? 2 : existing?.results.files?.length ? 3 : 0);
+  const [source, setSource] = useState<"site" | "video">("site");
+  const [opening, setOpening] = useState(false);
+  const de = getLanguage() === "de";
   const [name, setName] = useState(existing?.name ?? "");
   const [cfg, setCfg] = useState<GrabberConfig>(existing?.config ?? defaults());
   const [pid, setPid] = useState<string | null>(existing?.id ?? null);
@@ -80,6 +86,15 @@ export function GrabberSheet({ projectId }: { projectId?: string | null }) {
         }
       });
       if (ev.type === "finished") {
+        const finishedId = e.payload.project_id;
+        // Include MIME and size information added by the final HEAD requests.
+        void api.grabberProjects().then((projects) => {
+          useApp.setState({ grabberProjects: projects });
+          const saved = projects.find((project) => project.id === finishedId);
+          if (pidRef.current === finishedId && saved?.results.files && !saved.results.running) {
+            setLive((l) => ({ ...l, files: saved.results.files ?? l.files }));
+          }
+        }).catch(() => { /* The event list stays available offline. */ });
         toast(ev.cancelled ? t("Crawl stopped") : t("Crawl finished"), { kind: "success", body: t("{files} on {count} pages", { count: ev.pages, files: t("{count} files", { count: ev.files }) }) });
         setStep(3);
       }
@@ -88,7 +103,28 @@ export function GrabberSheet({ projectId }: { projectId?: string | null }) {
   }, []);
 
   const set = (p: Partial<GrabberConfig>) => setCfg((c) => ({ ...c, ...p }));
-  const validUrl = /^https?:\/\/\S+\.\S+/.test(cfg.startUrl.trim());
+  const route = mediaRoute(cfg.startUrl);
+  const validUrl = route !== null;
+  const stream = route === "hls" || route === "dash";
+  const openMedia = async () => {
+    if (!route || opening) return;
+    setOpening(true);
+    try {
+      const url = cfg.startUrl.trim();
+      if (route === "hls" || route === "dash") {
+        const job = await attempt(api.addStream({ url, kind: route }), de ? "Stream konnte nicht gestartet werden" : "Could not start the stream");
+        if (!job) return;
+        toast(de ? "Stream hinzugefügt" : "Stream added", { kind: "success", body: job.fileName });
+      } else if (route === "file") {
+        if (!await attempt(api.addUrl({ url }), t("Could not add the address"))) return;
+      } else {
+        if (!await attempt(api.openVideoUrl(url), de ? "Videodialog konnte nicht geöffnet werden" : "Could not open video options")) return;
+      }
+      useUi.getState().closeSheet();
+    } finally {
+      setOpening(false);
+    }
+  };
 
   const start = async () => {
     const proj = await attempt(api.startGrabber(pid, name.trim() || hostOf(cfg.startUrl) || t("Grabber project"), { ...cfg, startUrl: cfg.startUrl.trim() }), t("Could not start the crawl"));
@@ -101,21 +137,40 @@ export function GrabberSheet({ projectId }: { projectId?: string | null }) {
 
   return (
     <div className="grab">
-      <ol className="steps">
+      {step === 0 && (
+        <div style={{ padding: "14px 20px" }}>
+          <Segmented<"site" | "video"> label={de ? "Quelle" : "Source"} value={source} onChange={setSource} options={[
+            { value: "site", label: <><ScanSearch size={15} /> {de ? "Website durchsuchen" : "Scan website"}</> },
+            { value: "video", label: <><Video size={15} /> {de ? "YouTube, Video oder Stream" : "YouTube, video or stream"}</> },
+          ]} />
+        </div>
+      )}
+      {source === "site" && <ol className="steps">
         {STEPS.map((label, i) => (
           <li key={label} className={`st${i < step ? " done" : ""}${i === step ? " cur" : ""}`}>
-            <button type="button" disabled={i > step && !(i === 3 && live.files.length)} onClick={() => setStep(i as Step)}>
+            <button type="button" disabled={live.running || (i > step && !(i === 3 && live.files.length))} onClick={() => setStep(i as Step)}>
               <i>{i < step ? <Icon name="check" size={12} strokeWidth={2.4} /> : i + 1}</i>
               {t(label)}
             </button>
           </li>
         ))}
-      </ol>
+      </ol>}
 
       <div className="grab__body">
-        {step === 0 && (
+        {step === 0 && source === "video" && (
           <div className="grab__form">
-            <Field label={t("Start page")} hint={t("Prism follows links from here according to the rules on the next step.")}>
+            <Field label={de ? "Video- oder Stream-Adresse" : "Video or stream URL"}
+              hint={de ? "Für Videoseiten öffnet sich die Format- und Qualitätsauswahl. Direkte HLS- und DASH-Streams starten in der besten verfügbaren Qualität." : "Video pages open the format and quality picker. Direct HLS and DASH streams start at the best available quality."}>
+              <TextField value={cfg.startUrl} onChange={(v) => set({ startUrl: v })} label="URL" icon="video" mono placeholder="https://www.youtube.com/watch?v=…" autoFocus />
+            </Field>
+            <div className="crawl">
+              <div className="toggle"><Radio size={16} /> {de ? "Unterstützt ungeschützte Streams im Format .m3u8 und .mpd." : "Supports unprotected .m3u8 and .mpd streams."}</div>
+            </div>
+          </div>
+        )}
+        {step === 0 && source === "site" && (
+          <div className="grab__form">
+            <Field label={t("Start page")} hint={t("Prism follows links from here according to the rules on the next step.").replace("Prism", "GRABONAUT")}>
               <TextField value={cfg.startUrl} onChange={(v) => set({ startUrl: v })} label={t("Start page")} icon="globe" mono placeholder="https://example.org/gallery/" autoFocus />
             </Field>
             <Field label={t("Project name")}>
@@ -248,7 +303,7 @@ export function GrabberSheet({ projectId }: { projectId?: string | null }) {
                 <div key={f.url} className="found__row anim-fade-in">
                   <Icon name={fileVisual({ fileName: f.fileName, kind: "http", category: "" }).icon} size={14} />
                   <span className="ellipsis">{f.fileName}</span>
-                  <span className="text-tertiary tnum">{formatBytes(f.size)}</span>
+                  <span className="text-tertiary tnum">{streamLabel(f) ?? formatBytes(f.size)}</span>
                 </div>
               ))}
             </div>
@@ -265,7 +320,15 @@ export function GrabberSheet({ projectId }: { projectId?: string | null }) {
           </button>
         )}
         <span className="spacer" />
-        {step === 0 && (
+        {step === 0 && source === "video" && (
+          <button type="button" className="btn btn--primary" disabled={!validUrl || opening} onClick={openMedia}>
+            {stream ? <Radio size={16} /> : <Video size={16} />}
+            {stream ? (de ? "Stream herunterladen" : "Download stream") :
+              route === "file" ? (de ? "Videodatei öffnen" : "Open video file") :
+              (de ? "Formate anzeigen" : "Show formats")}
+          </button>
+        )}
+        {step === 0 && source === "site" && (
           <button type="button" className="btn btn--primary" disabled={!validUrl} onClick={() => setStep(1)}>
             {t("Next: rules")}
           </button>
@@ -296,18 +359,18 @@ function Results({ projectId, files }: { projectId: string; files: FoundFile[] }
   const [q, setQ] = useState("");
   const [dir, setDir] = useState(useApp.getState().settings?.downloads.defaultDir ?? "");
   const [keep, setKeep] = useState(false);
-  useEffect(() => setChecked((c) => new Set([...c, ...files.filter((f) => !c.has(f.url)).map((f) => f.url)])), [files]);
+  const groupFor = (f: FoundFile) => streamLabel(f) ? "streams" : PRESETS.find((x) => x.exts.includes(fileExtension(f.fileName)))?.id ?? "other";
 
   const groups = useMemo(() => {
     const g: Record<string, number> = {};
     for (const f of files) {
-      const p = PRESETS.find((x) => x.exts.includes(fileExtension(f.fileName)))?.id ?? "other";
+      const p = groupFor(f);
       g[p] = (g[p] ?? 0) + 1;
     }
     return g;
   }, [files]);
   const shown = files.filter((f) => {
-    const p = PRESETS.find((x) => x.exts.includes(fileExtension(f.fileName)))?.id ?? "other";
+    const p = groupFor(f);
     return (type === "all" || p === type) && (!q || f.fileName.toLowerCase().includes(q.toLowerCase()) || f.url.toLowerCase().includes(q.toLowerCase()));
   });
   const sel = files.filter((f) => checked.has(f.url));
@@ -320,8 +383,10 @@ function Results({ projectId, files }: { projectId: string; files: FoundFile[] }
 
   const download = async () => {
     const n = await attempt(api.downloadGrabbed(projectId, sel.map((f) => f.url), dir || null, keep), t("Could not add the files"));
-    if (n !== undefined) {
-      toast(t("{count} downloads added", { count: n || sel.length }), { kind: "success" });
+    if (n === 0) {
+      toast(t("Could not add the files"), { kind: "error" });
+    } else if (n !== undefined) {
+      toast(t("{count} downloads added", { count: n }), { kind: "success" });
       useUi.getState().closeSheet();
       useApp.getState().setView({ kind: "grabber", id: projectId });
     }
@@ -329,7 +394,7 @@ function Results({ projectId, files }: { projectId: string; files: FoundFile[] }
 
   return (
     <div className="results">
-      <div className="chips">
+      <div className="chips" style={{ flexWrap: "wrap" }}>
         <button type="button" className={`chip${type === "all" ? " on" : ""}`} onClick={() => setType("all")}>
           {t("All")} <em>{files.length}</em>
         </button>
@@ -377,7 +442,7 @@ function Results({ projectId, files }: { projectId: string; files: FoundFile[] }
                   <small>{f.referer}</small>
                 </span>
                 <span className="r dim tnum">{f.depth}</span>
-                <span className="r tnum">{formatBytes(f.size)}</span>
+                <span className="r tnum">{streamLabel(f) ?? formatBytes(f.size)}</span>
               </div>
             );
           })}
@@ -395,7 +460,7 @@ function Results({ projectId, files }: { projectId: string; files: FoundFile[] }
         </Checkbox>
         <span className="spacer" />
         <span className="sumtext">
-          {tr("{n} selected · {size}", { n: <b>{sel.length}</b>, size: <b>{formatBytes(sel.reduce((s, f) => s + (f.size ?? 0), 0))}</b> })}
+          {tr("{n} selected · {size}", { n: <b>{sel.length}</b>, size: <b>{sel.some((f) => streamLabel(f) || f.size == null) ? "—" : formatBytes(sel.reduce((s, f) => s + (f.size ?? 0), 0))}</b> })}
         </span>
         <button type="button" className="btn btn--primary" disabled={!sel.length} onClick={download}>
           <Icon name="download" size={16} /> {t("Download selected")}

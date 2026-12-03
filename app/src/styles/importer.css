@@ -1,0 +1,58 @@
+/* Shared importer. All colours follow the active desktop theme. */
+.modal.imp { background: var(--surface-raised); color: var(--text-primary); border: 1px solid var(--control-border); }
+.imp .modal__header { padding: 16px 17px 12px 22px; }
+.imp .modal__body { grid-template-columns: minmax(0, 1fr); padding: 0 22px 20px; }
+.imp .dialog__footer { padding: 14px 22px; flex-wrap: wrap; }
+.imp-body { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; min-width: 0; border: 0; gap: 13px; }
+.imp-body svg, .imp .dialog__footer svg { flex: none; }
+.imp-row, .imp-tabs, .imp-tabs button, .imp-fields, .imp-secret, .imp-feedback, .imp-consent, .imp-item { display: flex; align-items: center; gap: 8px; }
+.imp-tabs { gap: 3px; background: var(--control-bg); border: 1px solid var(--control-border); border-radius: 11px; padding: 4px; }
+.imp-tabs button { flex: 1 1 auto; min-width: 0; justify-content: center; gap: 7px; padding: 9px 8px; border-radius: 7px; white-space: nowrap; font-weight: 600; font-size: 12.5px; color: var(--text-secondary); }
+.imp-tabs button:hover, .imp-item:hover { background: var(--control-bg-hover); }
+.imp-tabs button[aria-pressed=true] { color: var(--text-primary); background: var(--surface-raised); box-shadow: 0 1px 4px rgb(0 0 0 / .1), 0 0 0 1px var(--control-border); }
+.imp-tabs button[aria-pressed=true] svg, .imp-drop svg, .imp-head button, .imp-more, .imp-attachment > svg { color: var(--accent); }
+.imp-head, .imp-top { justify-content: space-between; font-weight: 650; font-size: 12.5px; }
+.imp-head { margin: 3px 1px -6px; }
+.imp-head button { gap: 5px; font-weight: 600; font-size: 12px; }
+.imp-head button:hover, .imp-more:hover { text-decoration: underline; }
+.imp textarea, .imp-fields select, .imp-secret { background-color: var(--surface-base); color: var(--text-primary); border-radius: 9px; border: 1px solid var(--control-border); font: inherit; width: 100%; padding: 9px 11px; }
+.imp textarea { min-height: 77px; max-height: 22vh; line-height: 1.55; font-size: 13px; resize: vertical; overflow-wrap: anywhere; }
+.imp textarea:focus, .imp-fields select:focus, .imp-secret:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+.imp textarea::placeholder, .imp-secret input::placeholder { color: var(--text-tertiary); }
+.imp-help, .imp-consent { font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+.imp-help { margin: -6px 1px 0; }
+.imp-choose { flex-wrap: wrap; }
+.imp-drop { display: grid; place-items: center; gap: 4px; padding: 24px 10px; border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--control-border)); border-radius: 12px; background: color-mix(in srgb, var(--accent) 4%, transparent); color: var(--text-secondary); font-size: 11px; text-align: center; }
+.imp-drop:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.imp-drop strong { margin: 5px 0; color: var(--text-primary); font-size: 14px; font-weight: 650; }
+.imp-attachment { padding: 12px; border-radius: 10px; gap: 12px; background: var(--control-bg); }
+.imp-attachment div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.imp-attachment small, .imp-item small, .imp-busy { color: var(--text-secondary); font-size: 11.5px; }
+.imp-preview { border: 1px solid var(--control-border); border-radius: 10px; overflow: hidden; }
+.imp-top { background: var(--control-bg); padding: 9px 12px; border-bottom: 1px solid var(--divider); }
+.imp-top label, .imp-item, .imp-consent { cursor: pointer; }
+.imp-results { overflow-y: auto; max-height: clamp(105px, 25vh, 270px); }
+.imp-item { padding: 9px 12px; font-size: 12.5px; border-bottom: 1px solid var(--divider); color: var(--text-primary); }
+.imp-item:last-child { border-bottom: none; }
+.imp-item span { flex: 1; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; direction: ltr; text-align: left; }
+.imp-item small { gap: 5px; flex-shrink: 0; }
+.imp input[type=checkbox] { margin: 0; width: 15px; height: 15px; flex: none; accent-color: var(--accent-solid); cursor: pointer; }
+.imp-more { width: 100%; text-align: center; font-size: 12px; padding: 9px; }
+.imp-fields { gap: 12px; flex-wrap: wrap; }
+.imp-fields label { display: grid; flex: 1 1 160px; gap: 7px; font-size: 12.5px; font-weight: 600; min-width: 0; }
+.imp-fields select, .imp-secret { height: 38px; font-size: 13px; font-weight: 500; }
+.imp-fields select { cursor: pointer; }
+.imp-secret { color: var(--text-tertiary); }
+.imp-secret input { min-width: 0; width: 100%; flex: 1; border: 0; padding: 0; outline: 0; box-shadow: none; background: none; color: var(--text-primary); }
+.imp-consent, .imp-feedback { align-items: flex-start; padding: 11px 12px; border-radius: 9px; }
+.imp-consent { background: var(--control-bg); gap: 9px; }
+.imp-consent input[type=checkbox] { margin-top: 1px; }
+.imp-consent span { flex: 1; }
+.imp-feedback { color: var(--danger); background: rgb(var(--danger-rgb) / .08); font-size: 12px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.imp-busy { min-width: 0; }
+@media (max-width: 615px) {
+  .imp-tabs { flex-wrap: wrap; }
+  .imp-tabs button { padding: 8px 6px; }
+  .imp-tabs button svg { display: none; }
+  .imp .modal__body, .imp .dialog__footer { padding-inline: 13px; }
+}

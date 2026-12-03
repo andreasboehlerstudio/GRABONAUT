@@ -1,21 +1,18 @@
-Prism browser extension
-=======================
+GRABONAUT – Browser-Erweiterung
 
-  Chrome / Edge / Brave / Opera / Vivaldi / Helium / Chromium
-    Add it from the Chrome Web Store (it updates by itself):
-    https://chromewebstore.google.com/detail/prism-download-manager/mmcdeiglkbfbicdjboocmhehodogilfl
-    Click "Add to Chrome" (Brave: "Add to Brave"), then "Add extension".
-    Added Prism by hand before? Remove that copy on chrome://extensions first.
+Starte GRABONAUT und öffne in den Einstellungen die Browser-Integration.
+Verwende die mitgelieferte Erweiterung. Aktuell gibt es keine Store-Version.
 
-  Firefox / Zen (Prism isn't in Firefox Add-ons yet)
-    about:debugging#/runtime/this-firefox -> "Load Temporary Add-on" -> manifest.json
-    in the `firefox` folder Prism shows in Settings -> Browser integration:
+Chrome, Edge, Brave, Vivaldi und Chromium
+1. Öffne die Erweiterungsverwaltung, etwa chrome://extensions oder edge://extensions.
+2. Aktiviere den Entwicklermodus und wähle „Entpackte Erweiterung laden“.
+3. Wähle den Ordner chromium mit der Datei manifest.json.
 
-      deb / rpm   /usr/lib/Prism/extension
-      AppImage    ~/.local/share/prism/extension (Prism copies it there: the AppImage's own
-                  files move to a new place every time it starts)
+Firefox und Zen
+1. Öffne about:debugging#/runtime/this-firefox.
+2. Wähle „Temporäres Add-on laden“ und öffne firefox/manifest.json.
+3. Dieser Schritt ist nach jedem Neustart von Firefox erneut nötig.
 
-    or prism-firefox.zip from the release page, unzipped into a folder that stays.
-
-Prism registers its native messaging host automatically. Open Prism -> Settings ->
-Browser integration to check the status or repair it with one click.
+Die Erweiterung benötigt Zugriff auf Downloads und Webseiten, um Medien und
+Links zu erkennen. Für angemeldete Downloads kann sie Cookies an die lokale
+App übergeben. Installiere sie nur in Browserprofilen, in denen du das möchtest.

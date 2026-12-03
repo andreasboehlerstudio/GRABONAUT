@@ -1,30 +1,18 @@
-First start of Prism
-====================
-Prism isn't notarized by Apple (that needs a paid developer account), so macOS blocks it
-the first time. Allow it once: in Terminal run
+GRABONAUT – Browser-Erweiterung
 
-    xattr -dr com.apple.quarantine /Applications/Prism.app
+Starte GRABONAUT und öffne in den Einstellungen die Browser-Integration.
+Verwende die mitgelieferte Erweiterung. Aktuell gibt es keine Store-Version.
 
-or open Prism, then System Settings -> Privacy & Security -> "Open Anyway".
+Chrome, Edge, Brave, Vivaldi und Chromium
+1. Öffne die Erweiterungsverwaltung, etwa chrome://extensions oder edge://extensions.
+2. Aktiviere den Entwicklermodus und wähle „Entpackte Erweiterung laden“.
+3. Wähle den Ordner chromium mit der Datei manifest.json.
 
-Prism browser extension
-=======================
+Firefox und Zen
+1. Öffne about:debugging#/runtime/this-firefox.
+2. Wähle „Temporäres Add-on laden“ und öffne firefox/manifest.json.
+3. Dieser Schritt ist nach jedem Neustart von Firefox erneut nötig.
 
-Chrome, Edge, Brave, Opera, Vivaldi, Helium: add it from the Chrome Web Store (it updates by itself):
-
-    https://chromewebstore.google.com/detail/prism-download-manager/mmcdeiglkbfbicdjboocmhehodogilfl
-
-1. Open the link, click "Add to Chrome" (Brave: "Add to Brave"), then "Add extension".
-   Edge first asks to allow extensions from other stores: click "Allow".
-   Opera first offers its "Install Chrome Extensions" add-on: add it, then come back.
-2. Pin the Prism icon (puzzle icon -> pin). It should say "Connected".
-
-Prism walks you through this on first start, and any time in Settings -> Browser
-integration. Added Prism by hand before (Developer mode -> Load unpacked)? Remove that copy
-on chrome://extensions first: it doesn't update by itself.
-
-Firefox and Zen (Prism isn't in Firefox Add-ons yet)
-1. Open about:debugging#/runtime/this-firefox
-2. "Load Temporary Add-on..." -> pick manifest.json in the folder Prism shows in
-   Settings -> Browser integration (~/Library/Application Support/Prism/extension/firefox).
-   Firefox forgets temporary add-ons on restart.
+Die Erweiterung benötigt Zugriff auf Downloads und Webseiten, um Medien und
+Links zu erkennen. Für angemeldete Downloads kann sie Cookies an die lokale
+App übergeben. Installiere sie nur in Browserprofilen, in denen du das möchtest.

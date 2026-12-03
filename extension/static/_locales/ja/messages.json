@@ -1,12 +1,12 @@
 {
   "extensionName": {
-    "message": "Prism ダウンロードマネージャー"
+    "message": "GRABONAUT ダウンロードマネージャー"
   },
   "extensionDescription": {
-    "message": "ブラウザーのダウンロード、動画、リンクを Prism に送ります。"
+    "message": "ブラウザーのダウンロード、動画、リンクを GRABONAUT に送ります。"
   },
   "extensionOptions": {
-    "message": "Prism — 拡張機能の設定"
+    "message": "GRABONAUT — 拡張機能の設定"
   },
   "downloadManager": {
     "message": "ダウンロードマネージャー"
@@ -23,14 +23,14 @@
   "integrationMissing": {
     "message": "ブラウザー連携が設定されていません"
   },
-  "prismUnreachable": {
-    "message": "Prism に接続できません"
+  "grabonautUnreachable": {
+    "message": "GRABONAUT に接続できません"
   },
   "repairHint": {
-    "message": "Prism の「設定 → ブラウザー連携」で「修復」をクリックしてください。"
+    "message": "GRABONAUT の「設定 → ブラウザー連携」で「修復」をクリックしてください。"
   },
   "startOrRepairHint": {
-    "message": "Prism を起動するか、「設定 → ブラウザー連携」で「修復」をクリックしてください。接続するまではブラウザーでダウンロードします。"
+    "message": "GRABONAUT を起動するか、「設定 → ブラウザー連携」で「修復」をクリックしてください。接続するまではブラウザーでダウンロードします。"
   },
   "details": {
     "message": "詳細：$value1$",
@@ -40,8 +40,8 @@
       }
     }
   },
-  "startPrism": {
-    "message": "Prism を起動"
+  "startGRABONAUT": {
+    "message": "GRABONAUT を起動"
   },
   "retry": {
     "message": "再試行"
@@ -55,8 +55,8 @@
   "capturePaused": {
     "message": "一時停止中。ブラウザーでダウンロードします"
   },
-  "matchingOpenInPrism": {
-    "message": "条件に合うファイルは Prism でダウンロードします"
+  "matchingOpenInGRABONAUT": {
+    "message": "条件に合うファイルは GRABONAUT でダウンロードします"
   },
   "pauseCapture": {
     "message": "取り込みを一時停止"
@@ -82,20 +82,20 @@
   "allVideos": {
     "message": "すべての動画"
   },
-  "openPrism": {
-    "message": "Prism を開く"
+  "openGRABONAUT": {
+    "message": "GRABONAUT を開く"
   },
   "options": {
     "message": "設定"
   },
-  "sentToPrism": {
-    "message": "Prism に送りました"
+  "sentToGRABONAUT": {
+    "message": "GRABONAUT に送りました"
   },
   "sentOne": {
-    "message": "1 件を Prism に送りました"
+    "message": "1 件を GRABONAUT に送りました"
   },
   "sentMany": {
-    "message": "$value1$ 件を Prism に送りました",
+    "message": "$value1$ 件を GRABONAUT に送りました",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -109,19 +109,19 @@
     "message": "問題が発生しました"
   },
   "extensionRestarting": {
-    "message": "Prism 拡張機能が再起動しています。しばらくしてからやり直してください"
+    "message": "GRABONAUT 拡張機能が再起動しています。しばらくしてからやり直してください"
   },
   "browserIntegration": {
-    "message": "Prism のブラウザー連携"
+    "message": "GRABONAUT のブラウザー連携"
   },
   "settingsFollowApp": {
-    "message": "Prism 本体の設定に従います。"
+    "message": "GRABONAUT 本体の設定に従います。"
   },
-  "syncFromPrism": {
-    "message": "Prism から同期"
+  "syncFromGRABONAUT": {
+    "message": "GRABONAUT から同期"
   },
   "captureHint": {
-    "message": "条件に合うブラウザーのダウンロードを Prism に送ります。"
+    "message": "条件に合うブラウザーのダウンロードを GRABONAUT に送ります。"
   },
   "showVideoButton": {
     "message": "動画に「ダウンロード」ボタンを表示"
@@ -133,7 +133,7 @@
     "message": "小さいボタン"
   },
   "smallButtonHint": {
-    "message": "小さな丸い Prism アイコンを表示し、動画を隠す範囲を抑えます。"
+    "message": "小さな丸い GRABONAUT アイコンを表示し、動画を隠す範囲を抑えます。"
   },
   "bypassKey": {
     "message": "取り込みをスキップするキー"
@@ -196,10 +196,10 @@
     }
   },
   "videoSites": {
-    "message": "Prism が動画形式を調べるサイト（画質の選択）"
+    "message": "GRABONAUT が動画形式を調べるサイト（画質の選択）"
   },
   "videoSitesHint": {
-    "message": "これらのサイトでは、動画ボタンが Prism 本体に利用できる形式を問い合わせます。"
+    "message": "これらのサイトでは、動画ボタンが GRABONAUT 本体に利用できる形式を問い合わせます。"
   },
   "resetDefaults": {
     "message": "既定値に戻す"
@@ -208,7 +208,7 @@
     "message": "保存"
   },
   "localOverridesApp": {
-    "message": "Prism 本体$value1$の設定に従います。ここで保存すると、このブラウザーの設定が優先されます。",
+    "message": "GRABONAUT 本体$value1$の設定に従います。ここで保存すると、このブラウザーの設定が優先されます。",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -216,7 +216,7 @@
     }
   },
   "usingLocalSettings": {
-    "message": "このブラウザーの設定を使用しています。「Prism から同期」で本体の設定に戻せます。"
+    "message": "このブラウザーの設定を使用しています。「GRABONAUT から同期」で本体の設定に戻せます。"
   },
   "saved": {
     "message": "保存しました。"
@@ -227,14 +227,14 @@
   "defaultsRestored": {
     "message": "既定値に戻しました。適用するには「保存」をクリックしてください。"
   },
-  "askingPrism": {
-    "message": "Prism に問い合わせ中…"
+  "askingGRABONAUT": {
+    "message": "GRABONAUT に問い合わせ中…"
   },
   "settingsSynced": {
-    "message": "Prism から設定を同期しました。"
+    "message": "GRABONAUT から設定を同期しました。"
   },
   "syncFailed": {
-    "message": "Prism に接続できませんでした（$value1$）。アプリが起動しているか確認してください。",
+    "message": "GRABONAUT に接続できませんでした（$value1$）。アプリが起動しているか確認してください。",
     "placeholders": {
       "value1": {
         "content": "$1"
@@ -244,29 +244,29 @@
   "noAnswer": {
     "message": "応答なし"
   },
-  "downloadWithPrism": {
-    "message": "Prism でダウンロード"
+  "downloadWithGRABONAUT": {
+    "message": "GRABONAUT でダウンロード"
   },
-  "downloadSelectionWithPrism": {
-    "message": "選択範囲のリンクを Prism でダウンロード"
+  "downloadSelectionWithGRABONAUT": {
+    "message": "選択範囲のリンクを GRABONAUT でダウンロード"
   },
-  "downloadAllLinksWithPrism": {
-    "message": "すべてのリンクを Prism でダウンロード"
+  "downloadAllLinksWithGRABONAUT": {
+    "message": "すべてのリンクを GRABONAUT でダウンロード"
   },
-  "downloadAllImagesWithPrism": {
-    "message": "すべての画像を Prism でダウンロード"
+  "downloadAllImagesWithGRABONAUT": {
+    "message": "すべての画像を GRABONAUT でダウンロード"
   },
-  "downloadAllVideosWithPrism": {
-    "message": "すべての動画を Prism でダウンロード"
+  "downloadAllVideosWithGRABONAUT": {
+    "message": "すべての動画を GRABONAUT でダウンロード"
   },
   "downloadThisVideo": {
-    "message": "この動画を Prism でダウンロード"
+    "message": "この動画を GRABONAUT でダウンロード"
   },
-  "hidePrismForVideo": {
-    "message": "この動画の Prism ボタンを隠す"
+  "hideGRABONAUTForVideo": {
+    "message": "この動画の GRABONAUT ボタンを隠す"
   },
-  "hidePrismUntilReload": {
-    "message": "ページを再読み込みするまで、この動画の Prism ボタンを隠す"
+  "hideGRABONAUTUntilReload": {
+    "message": "ページを再読み込みするまで、この動画の GRABONAUT ボタンを隠す"
   },
   "findingQualities": {
     "message": "利用できる画質を確認中…"
@@ -281,7 +281,7 @@
     "message": "検出済み"
   },
   "overlayRestarting": {
-    "message": "Prism 拡張機能が再起動しています。しばらくしてからやり直してください。"
+    "message": "GRABONAUT 拡張機能が再起動しています。しばらくしてからやり直してください。"
   },
   "thisVideo": {
     "message": "この動画"
@@ -310,14 +310,14 @@
   "sending": {
     "message": "送信中…"
   },
-  "prismUnavailable": {
-    "message": "Prism に接続できません"
+  "grabonautUnavailable": {
+    "message": "GRABONAUT に接続できません"
   },
   "failed": {
     "message": "失敗"
   },
-  "couldNotReachPrism": {
-    "message": "Prism に接続できませんでした"
+  "couldNotReachGRABONAUT": {
+    "message": "GRABONAUT に接続できませんでした"
   },
   "badgeUnreachable": {
     "message": "接続できません"
@@ -334,22 +334,22 @@
     }
   },
   "videoIntegrationMissing": {
-    "message": "ブラウザー連携が設定されていません。Prism の「設定 → ブラウザー連携」を開いてください。"
+    "message": "ブラウザー連携が設定されていません。GRABONAUT の「設定 → ブラウザー連携」を開いてください。"
   },
-  "videoPrismNotRunning": {
-    "message": "Prism が起動していないため、このページで見つかったストリームを表示します。"
+  "videoGRABONAUTNotRunning": {
+    "message": "GRABONAUT が起動していないため、このページで見つかったストリームを表示します。"
   },
   "videoProbeTimeout": {
-    "message": "Prism の読み込みがタイムアウトしたため、このページで見つかったストリームを表示します。"
+    "message": "GRABONAUT の読み込みがタイムアウトしたため、このページで見つかったストリームを表示します。"
   },
   "videoCookiesFailed": {
-    "message": "Prism がブラウザーの Cookie を読み込めませんでした（設定 → 動画とストリーム → ブラウザーの Cookie を使う）。このページで見つかったストリームを表示します。"
+    "message": "GRABONAUT がブラウザーの Cookie を読み込めませんでした（設定 → 動画とストリーム → ブラウザーの Cookie を使う）。このページで見つかったストリームを表示します。"
   },
   "videoLoginRequired": {
     "message": "この動画にはログインが必要です。このブラウザーでサイトにログインしてからやり直してください。"
   },
   "videoFormatsFailed": {
-    "message": "Prism が動画形式を取得できなかったため、このページで見つかったストリームを表示します。動画だけ、または音声だけの形式が含まれることがあります。"
+    "message": "GRABONAUT が動画形式を取得できなかったため、このページで見つかったストリームを表示します。動画だけ、または音声だけの形式が含まれることがあります。"
   },
   "videoSiteExcluded": {
     "message": "このサイトは「取り込み対象外のサイト」に含まれています。"
@@ -358,7 +358,7 @@
     "message": "このページにダウンロード可能な形式が見つかりませんでした。"
   },
   "videoDeclined": {
-    "message": "Prism はこの動画を受け付けませんでした"
+    "message": "GRABONAUT はこの動画を受け付けませんでした"
   },
   "mediaGone": {
     "message": "メディアが見つかりません。別のページに移動していないか確認してください。"

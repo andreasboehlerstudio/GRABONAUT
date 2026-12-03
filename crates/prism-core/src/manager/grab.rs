@@ -4,10 +4,35 @@ use super::Core;
 use super::capture::{NewItem, StartMode};
 use crate::events::CoreEvent;
 use crate::grabber::{self, CancelFlag, FoundFile, GrabberConfig, GrabberEvent};
-use crate::model::{DownloadItem, GrabberProject, now_ms};
+use crate::model::{DownloadItem, GrabberProject, ItemKind, now_ms};
 use anyhow::{Result, anyhow};
 use std::path::PathBuf;
 use tokio::sync::mpsc;
+
+// Send the original URL to the stream engine and name its output, never the
+// playlist. The byte length of a manifest isn't the size of the finished video.
+fn download_target(file: &FoundFile) -> (ItemKind, String, Option<u64>) {
+    let kind = match file.manifest_extension() {
+        Some("m3u8") => ItemKind::Hls,
+        Some("mpd") => ItemKind::Dash,
+        _ => ItemKind::from_url(&file.url),
+    };
+    if matches!(kind, ItemKind::Hls | ItemKind::Dash) {
+        let stem = file
+            .file_name
+            .rsplit_once('.')
+            .filter(|(name, ext)| {
+                !name.is_empty()
+                    && ["m3u8", "mpd", "mp4"]
+                        .iter()
+                        .any(|s| s.eq_ignore_ascii_case(ext))
+            })
+            .map_or(file.file_name.as_str(), |(name, _)| name);
+        (kind, format!("{stem}.mp4"), None)
+    } else {
+        (kind, file.file_name.clone(), file.size)
+    }
+}
 
 impl Core {
     pub fn grabber_projects(&self) -> Vec<GrabberProject> {
@@ -58,23 +83,30 @@ impl Core {
         tokio::spawn(async move {
             let mut files: Vec<FoundFile> = Vec::new();
             let mut pages = 0u32;
+            let mut cancelled = false;
             while let Some(event) = rx.recv().await {
                 match &event {
                     GrabberEvent::FileFound { file } => files.push(file.clone()),
                     GrabberEvent::PageVisited { pages: p, .. } => pages = *p,
-                    GrabberEvent::Finished { .. } => {}
+                    // Report completion only after the results are available to
+                    // download_grabbed. Otherwise the UI can submit an empty list.
+                    GrabberEvent::Finished {
+                        pages: p,
+                        cancelled: stopped,
+                        ..
+                    } => {
+                        pages = *p;
+                        cancelled = *stopped;
+                        break;
+                    }
                     GrabberEvent::PageError { .. } => {}
                 }
-                let finished = matches!(event, GrabberEvent::Finished { .. });
                 core.emit(CoreEvent::Grabber {
                     project_id: pid.clone(),
                     event,
                 });
-                if finished {
-                    break;
-                }
             }
-            if config.fetch_sizes && !files.is_empty() {
+            if config.fetch_sizes && !cancelled && !files.is_empty() {
                 let start = url::Url::parse(config.start_url.trim()).ok();
                 files = grabber::fetch_sizes(
                     files,
@@ -95,7 +127,7 @@ impl Core {
                 event: GrabberEvent::Finished {
                     pages,
                     files: files.len() as u32,
-                    cancelled: false,
+                    cancelled,
                 },
             });
         });
@@ -167,12 +199,14 @@ impl Core {
                     }
                     d
                 });
+                let (kind, file_name, size) = download_target(&f);
                 NewItem {
                     url: f.url,
-                    file_name: Some(f.file_name),
+                    kind: Some(kind),
+                    file_name: Some(file_name),
                     save_dir: dir,
                     referer: Some(f.referer),
-                    size: f.size,
+                    size,
                     cookies: (!config.cookies.is_empty() && with_credentials)
                         .then(|| config.cookies.clone()),
                     username: auth.map(|l| l.username.clone()),
@@ -184,5 +218,49 @@ impl Core {
             })
             .collect();
         self.add_items(entries, mode)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn routes_manifests_by_extension_and_mime_and_keeps_direct_files() {
+        for (name, mime, kind, output, size) in [
+            ("live.M3U8", None, ItemKind::Hls, "live.mp4", None),
+            ("video.mpd", None, ItemKind::Dash, "video.mp4", None),
+            (
+                "track",
+                Some("application/dash+xml; charset=utf-8"),
+                ItemKind::Dash,
+                "track.mp4",
+                None,
+            ),
+            (
+                "media",
+                Some("application/x-mpegURL"),
+                ItemKind::Hls,
+                "media.mp4",
+                None,
+            ),
+            (
+                "clip.webm",
+                Some("video/webm"),
+                ItemKind::Http,
+                "clip.webm",
+                Some(27),
+            ),
+        ] {
+            let file = FoundFile {
+                file_name: name.into(),
+                url: format!("https://cdn.test/{name}?signature=123"),
+                mime: mime.map(String::from),
+                size: Some(27),
+                referer: String::new(),
+                depth: 0,
+            };
+            assert_eq!(download_target(&file), (kind, output.into(), size));
+        }
     }
 }

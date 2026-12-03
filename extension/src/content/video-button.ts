@@ -5,7 +5,7 @@ import { t } from '../shared/i18n';
  * video sites, sniffed streams elsewhere.
  */
 import { sendInternal } from '../shared/api';
-import { icons, prismMark } from '../shared/icons';
+import { icons, grabonautMark } from '../shared/icons';
 import { type ElementSource, elementSources, linkedinCommentaryPath, linkedinPostPath, postUrl } from '../shared/media';
 import { isVideoSite } from '../shared/rules';
 import type { ActionResult, VideoOption, VideoOptionsResult } from '../shared/messages';
@@ -165,14 +165,14 @@ export class VideoButton {
   private observer: MutationObserver | null = null;
   private cache = new Map<string, { at: number; res: Promise<VideoOptionsResult | undefined> }>();
   private scanQueued = false;
-  /** The video under the last right-click (for the context menu's "Download with Prism"). */
+  /** The video under the last right-click (for the context menu's "Download with GRABONAUT"). */
   private contextVideo: { v: HTMLVideoElement; at: number } | null = null;
 
   setVideoSites(sites: string[]): void {
     this.videoSites = sites;
   }
 
-  /** The "Download" pill, or a small round Prism button that covers less of the video (#215). */
+  /** The "Download" pill, or a small round GRABONAUT button that covers less of the video (#215). */
   setStyle(style: VideoButtonStyle): void {
     this.compact = style === 'compact';
     this.wrap?.classList.toggle('compact', this.compact);
@@ -270,7 +270,7 @@ export class VideoButton {
   private ensureHost(): void {
     if (this.host) return;
     const host = document.createElement('div');
-    host.setAttribute('data-prism-video-button', '');
+    host.setAttribute('data-grabonaut-video-button', '');
     const st = host.style;
     st.setProperty('all', 'initial', 'important');
     st.setProperty('position', 'fixed', 'important');
@@ -296,9 +296,9 @@ export class VideoButton {
     this.wrap.innerHTML = `
       <div class="controls">
         <button class="pill glass" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="${t('downloadThisVideo')}" title="${t('downloadThisVideo')}">
-          ${prismMark(18)}<span class="label">${t('download')}</span><span class="chev">${icons.chevronDown(14)}</span>
+          ${grabonautMark(18)}<span class="label">${t('download')}</span><span class="chev">${icons.chevronDown(14)}</span>
         </button>
-        <button class="dismiss glass" type="button" aria-label="${t('hidePrismForVideo')}" title="${t('hidePrismUntilReload')}">
+        <button class="dismiss glass" type="button" aria-label="${t('hideGRABONAUTForVideo')}" title="${t('hideGRABONAUTUntilReload')}">
           ${icons.close(16)}
         </button>
       </div>
@@ -469,7 +469,7 @@ export class VideoButton {
     this.contextVideo = v ? { v, at: Date.now() } : null;
   };
 
-  /** Opens the Prism menu over the right-clicked video; false when there is none (any more). */
+  /** Opens the GRABONAUT menu over the right-clicked video; false when there is none (any more). */
   openForContextMenu(): boolean {
     const c = this.contextVideo;
     this.contextVideo = null;
@@ -582,7 +582,7 @@ export class VideoButton {
   }
 
   private renderMenu(title: string, key: string, res: VideoOptionsResult | undefined): void {
-    const head = `<div class="head">${prismMark(16)}<span class="t">${esc(res?.title || title)}</span><span class="src">${res?.source === 'probe' ? 'Prism' : t('detected')}</span></div>`;
+    const head = `<div class="head">${grabonautMark(16)}<span class="t">${esc(res?.title || title)}</span><span class="src">${res?.source === 'probe' ? 'GRABONAUT' : t('detected')}</span></div>`;
     if (!res) {
       this.menu.innerHTML = `${head}<div class="note">${t('overlayRestarting')}</div>`;
       return;
@@ -640,12 +640,12 @@ export class VideoButton {
     if (!this.current || session !== this.menuSession || ctx.key !== this.context().key) return;
     if (r?.ok) {
       this.pill.classList.add('done');
-      label.textContent = t('sentToPrism');
+      label.textContent = t('sentToGRABONAUT');
       this.pill.querySelector('.chev')!.innerHTML = icons.check(14);
     } else {
       this.pill.classList.add('err');
-      label.textContent = r?.error ? t('prismUnavailable') : t('failed');
-      this.pill.title = r?.error ?? t('couldNotReachPrism');
+      label.textContent = r?.error ? t('grabonautUnavailable') : t('failed');
+      this.pill.title = r?.error ?? t('couldNotReachGRABONAUT');
     }
     setTimeout(() => {
       if (session === this.menuSession && ctx.key === this.context().key) this.resetPill();

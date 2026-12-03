@@ -1,6 +1,8 @@
 import { Icon, type IconName } from "../design/icons";
 import { actions } from "../lib/actions";
-import { t } from "../lib/i18n";
+import { Import, Link2 } from "lucide-react";
+import { openImport } from "./Importer";
+import { getLanguage, t } from "../lib/i18n";
 import { displayName } from "../lib/present";
 import { useApp } from "../lib/store";
 import { useUi } from "../lib/ui";
@@ -59,6 +61,15 @@ export function EmptyState() {
     cta = { label: t("Open project"), run: () => useUi.getState().openSheet({ kind: "grabber", projectId: view.id }) };
   }
 
+  if (!search && filter === "all" && view.kind === "all") {
+    const de = getLanguage() === "de";
+    return <div className="launch-drop">
+      <Import size={33} strokeWidth={1.5} />
+      <h2>{de ? "Links oder Dateien hier ablegen" : "Drop links or files here"}</h2>
+      <p>{de ? "Direktlinks, Videos, DLC, Torrents und Magnet-Links" : "Direct links, videos, DLC, torrents and magnets"}</p>
+      <button type="button" className="btn" onClick={()=>openImport()}><Link2 size={15}/>{de ? "Links hinzufügen" : "Add links"}<kbd>{navigator.platform.includes("Mac") ? "⌘ N" : "Ctrl N"}</kbd></button>
+    </div>;
+  }
   return (
     <div className="empty" role="status">
       <span className="empty__icon">

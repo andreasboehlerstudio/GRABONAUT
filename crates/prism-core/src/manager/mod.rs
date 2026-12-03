@@ -150,7 +150,7 @@ impl Core {
         crate::rt::init();
         std::fs::create_dir_all(&opts.data_dir).context("create data dir")?;
         std::fs::create_dir_all(opts.data_dir.join("logs")).ok();
-        let db = Db::open(&opts.data_dir.join("prism.db")).context("open database")?;
+        let db = Db::open(&opts.data_dir.join("grabonaut.db")).context("open database")?;
         restrict_permissions(&opts.data_dir);
 
         let settings: Settings = db
@@ -287,7 +287,7 @@ impl Core {
         }
         // After an in-app update: continue what was running before the restart.
         core.resume_after_restart();
-        // Closed with downloads running and "Continue downloads when Prism starts" on (#213).
+        // Closed with downloads running and "Continue downloads when GRABONAUT starts" on (#213).
         if core.settings().downloads.continue_on_start {
             core.continue_items(interrupted);
         }
@@ -782,8 +782,8 @@ impl Core {
         }
     }
 
-    /// Finished downloads whose file is no longer where Prism saved it: moved, renamed or
-    /// deleted outside Prism (#225). Only where the folder itself is there, so an unplugged drive
+    /// Finished downloads whose file is no longer where GRABONAUT saved it: moved, renamed or
+    /// deleted outside GRABONAUT (#225). Only where the folder itself is there, so an unplugged drive
     /// or a network share that's away doesn't count as missing. Torrents (folders of files) aren't
     /// checked.
     pub fn missing_files(&self) -> Vec<String> {
@@ -1324,7 +1324,7 @@ impl Core {
         }
         self.0.ipc.lock().take();
         platform::set_keep_awake(false);
-        // Fold the write-ahead log back into prism.db so the file on disk is complete.
+        // Fold the write-ahead log back into grabonaut.db so the file on disk is complete.
         self.0.db.checkpoint();
     }
 
@@ -1346,7 +1346,7 @@ impl Core {
             })
             .collect();
         Ok(serde_json::to_string_pretty(
-            &serde_json::json!({"app": "prism", "version": 1, "items": list}),
+            &serde_json::json!({"app": "grabonaut", "version": 1, "items": list}),
         )?)
     }
 
@@ -1396,12 +1396,12 @@ impl Core {
     }
 
     /// Settings from an exported file. A file can come from anyone, so it doesn't choose which
-    /// programs Prism runs (GHSA-p4jr-mgjh-7vfr): the custom virus scanner's command and its
+    /// programs GRABONAUT runs (GHSA-p4jr-mgjh-7vfr): the custom virus scanner's command and its
     /// arguments, and the yt-dlp and ffmpeg paths stay this computer's. A file that asks for the
     /// custom scanner keeps the scanner set here; the built-in ones (Auto, Defender, ClamAV) and
     /// everything else come from the file.
     pub fn import_settings(&self, text: &str) -> Result<Settings> {
-        let mut s: Settings = serde_json::from_str(text).context("not a Prism settings file")?;
+        let mut s: Settings = serde_json::from_str(text).context("not a GRABONAUT settings file")?;
         let current = self.settings();
         s.antivirus.command = current.antivirus.command;
         s.antivirus.args = current.antivirus.args;
@@ -1410,7 +1410,7 @@ impl Core {
         }
         s.video.ytdlp_path = current.video.ytdlp_path;
         s.video.ffmpeg_path = current.video.ffmpeg_path;
-        // Nor whether agents and scripts may control Prism (#232).
+        // Nor whether agents and scripts may control GRABONAUT (#232).
         s.automation = current.automation;
         self.replace_settings(s)
     }
@@ -1523,7 +1523,7 @@ fn restrict_permissions(data_dir: &Path) {
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(data_dir, std::fs::Permissions::from_mode(0o700));
-        for f in ["prism.db", "prism.db-wal", "prism.db-shm", "settings.json"] {
+        for f in ["grabonaut.db", "grabonaut.db-wal", "grabonaut.db-shm", "settings.json"] {
             let p = data_dir.join(f);
             if p.exists() {
                 let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o600));
@@ -1562,20 +1562,20 @@ fn resume_part_path(item: &DownloadItem) -> Option<PathBuf> {
 /// The in-progress file, its sidecar directory and a video's temp folder.
 fn remove_partial_files(item: &DownloadItem) {
     if let Some(part) = resume_part_path(item) {
-        // Only Prism's own partial files/folders (the path may come from an imported list).
+        // Only GRABONAUT's own partial files/folders (the path may come from an imported list).
         let name = part
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        if name.ends_with(".prismpart.d") && part.is_dir() {
+        if name.ends_with(".grabonautpart.d") && part.is_dir() {
             let _ = std::fs::remove_dir_all(&part);
-        } else if name.ends_with(".prismpart") {
+        } else if name.ends_with(".grabonautpart") {
             let _ = std::fs::remove_file(&part);
         }
     }
     if file_name_stays_inside(item) {
         let mut part = item.path().into_os_string();
-        part.push(".prismpart");
+        part.push(".grabonautpart");
         let part = PathBuf::from(part);
         let _ = std::fs::remove_file(&part);
         let mut side = part.into_os_string();
@@ -1671,7 +1671,7 @@ mod tests {
         remove_item_files(&item("file.zip"));
         assert!(!own.exists());
         // So does its partial file.
-        let part = save_dir.join("next.zip.prismpart");
+        let part = save_dir.join("next.zip.grabonautpart");
         std::fs::write(&part, "x").unwrap();
         remove_item_files(&item("next.zip"));
         assert!(!part.exists());

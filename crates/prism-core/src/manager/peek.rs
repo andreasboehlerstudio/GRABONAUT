@@ -22,7 +22,7 @@ const OUT_BUF: usize = 256 << 10;
 /// How often a file's download reports progress.
 const PROGRESS_EVERY: Duration = Duration::from_millis(250);
 /// The in-progress file next to the final one, as for downloads.
-const PART: &str = ".prismpart";
+const PART: &str = ".grabonautpart";
 
 /// A file in the archive, for the window.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -36,7 +36,7 @@ pub struct ZipFile {
     pub size: u64,
     /// Protected with a password.
     pub encrypted: bool,
-    /// Prism can download just this file (stored or deflated, not encrypted).
+    /// GRABONAUT can download just this file (stored or deflated, not encrypted).
     pub extractable: bool,
 }
 
@@ -48,7 +48,7 @@ pub enum PeekProblem {
     NotZip,
     /// A split archive, its list spread over the parts.
     Split,
-    /// More files than Prism lists.
+    /// More files than GRABONAUT lists.
     TooBig,
     /// The server wants a sign-in, a browser session or a fresh link.
     Protected,
@@ -62,7 +62,7 @@ pub enum PeekProblem {
     Disk,
     /// The antivirus found a threat in the file (it isn't kept).
     Threat,
-    /// Encrypted, or packed in a way Prism doesn't unpack.
+    /// Encrypted, or packed in a way GRABONAUT doesn't unpack.
     Unsupported,
     /// Stopped, or the window went away.
     Cancelled,

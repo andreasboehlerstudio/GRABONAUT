@@ -1,9 +1,9 @@
-//! Prism native messaging host.
+//! GRABONAUT native messaging host.
 //!
 //! This crate is both:
 //!
-//! * the `prism-native-host` binary that browsers start (via native messaging)
-//!   and that relays every extension message to the running Prism app over
+//! * the `grabonaut-native-host` binary that browsers start (via native messaging)
+//!   and that relays every extension message to the running GRABONAUT app over
 //!   loopback HTTP (`POST http://127.0.0.1:<port>/v1/message`, bearer token), and
 //! * a small library the app core reuses for its one-click "repair browser
 //!   integration" page: [`registration`] (write/remove/inspect the native
@@ -32,23 +32,21 @@ pub mod ipc;
 pub mod mcp;
 
 /// Native messaging host name (the manifest `name` and registry key name).
-pub const HOST_NAME: &str = "dev.prism.host";
+pub const HOST_NAME: &str = "dev.grabonaut.host";
 
 /// Human readable description written into the host manifest.
-pub const HOST_DESCRIPTION: &str = "Prism download manager browser integration";
+pub const HOST_DESCRIPTION: &str = "GRABONAUT download manager browser integration";
 
 /// Stable ID of the unpacked/dev Chromium extension. It is derived from the
 /// public key embedded in `extension/manifest` (`key`), see `extension/README.md`.
-pub const CHROME_EXTENSION_ID: &str = "mmcdeiglkbfbicdjboocmhehodogilfl";
+pub const CHROME_EXTENSION_ID: &str = "lbclplogaofammalmhldadcdmhpppbfl";
 
-/// Gecko ID of the Firefox build (`browser_specific_settings.gecko.id`), the one listed on
-/// Firefox Add-ons. The ID used before 1.1.6 is no longer allowed (GHSA-v59w-jfj8-7pf6): it
-/// belongs to someone else on Firefox Add-ons, who could sign an extension with it.
-pub const FIREFOX_EXTENSION_ID: &str = "prism@prismdl.site";
+/// Unique ID for the bundled development build of the Firefox extension.
+pub const FIREFOX_EXTENSION_ID: &str = "{d74d8020-92cf-4910-93ed-b0844b33f1cd}";
 
 /// Environment variable with more extension IDs the host serves, comma separated (for an
 /// extension built with an ID of its own and registered with `--extension-id-*`).
-pub const EXTRA_CALLERS_ENV: &str = "PRISM_EXTENSION_IDS";
+pub const EXTRA_CALLERS_ENV: &str = "GRABONAUT_EXTENSION_IDS";
 
 /// Every Firefox extension ID the host manifest allows.
 pub fn firefox_extension_ids() -> Vec<String> {
@@ -69,7 +67,7 @@ pub fn caller_allowed(caller: Option<&str>, extra: &[String]) -> bool {
         .map(|rest| rest.trim_end_matches('/'))
         .unwrap_or(caller);
     // A Firefox fork that names the caller by its per-profile moz-extension:// origin can't be
-    // checked here; its manifest only allows Prism's ID.
+    // checked here; its manifest only allows GRABONAUT's ID.
     caller.starts_with("moz-extension://")
         || id == CHROME_EXTENSION_ID
         || id == FIREFOX_EXTENSION_ID
@@ -81,31 +79,33 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// File name of the host executable for the current platform.
 #[cfg(windows)]
-pub const HOST_BINARY_NAME: &str = "prism-native-host.exe";
+pub const HOST_BINARY_NAME: &str = "grabonaut-native-host.exe";
 /// File name of the host executable for the current platform.
 #[cfg(not(windows))]
-pub const HOST_BINARY_NAME: &str = "prism-native-host";
+pub const HOST_BINARY_NAME: &str = "grabonaut-native-host";
 
 /// File name of the app executable the host launches (it lives next to the host).
 #[cfg(windows)]
-pub const APP_BINARY_NAME: &str = "prism.exe";
+pub const APP_BINARY_NAME: &str = "grabonaut.exe";
 /// File name of the app executable the host launches (it lives next to the host).
 #[cfg(not(windows))]
-pub const APP_BINARY_NAME: &str = "prism";
+pub const APP_BINARY_NAME: &str = "grabonaut";
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn the_host_serves_only_prisms_extension() {
+    fn the_host_serves_only_grabonauts_extension() {
         let none: &[String] = &[];
         assert!(caller_allowed(
-            Some("chrome-extension://mmcdeiglkbfbicdjboocmhehodogilfl/"),
+            Some("chrome-extension://lbclplogaofammalmhldadcdmhpppbfl/"),
             none
         ));
-        assert!(caller_allowed(Some("prism@prismdl.site"), none));
-        // GHSA-v59w-jfj8-7pf6: the old Firefox ID belongs to someone else on Firefox Add-ons.
+        assert!(caller_allowed(Some("{d74d8020-92cf-4910-93ed-b0844b33f1cd}"), none));
+        // The original project must never be able to call this fork.
+        assert!(!caller_allowed(Some("prism@prismdl.site"), none));
+        assert!(!caller_allowed(Some("chrome-extension://mmcdeiglkbfbicdjboocmhehodogilfl/"), none));
         assert!(!caller_allowed(Some("prism@prism.dev"), none));
         assert!(!caller_allowed(
             Some("chrome-extension://abcdefghijklmnopabcdefghijklmnop/"),
@@ -115,7 +115,7 @@ mod tests {
         // Started by hand, or a fork that names a per-profile origin: its manifest decides.
         assert!(caller_allowed(None, none));
         assert!(caller_allowed(Some("moz-extension://1234-abcd/"), none));
-        // IDs of a self-built extension, from PRISM_EXTENSION_IDS.
+        // IDs of a self-built extension, from GRABONAUT_EXTENSION_IDS.
         let extra = vec![" me@example.org".to_string(), String::new()];
         assert!(caller_allowed(Some("me@example.org"), &extra));
         assert!(!caller_allowed(Some("other@example.org"), &extra));

@@ -1,6 +1,6 @@
 [package]
 name = "prism-native-host"
-description = "Native messaging host bridging the Prism browser extension to the Prism app (plus reusable host-registration library)"
+description = "Native messaging host bridging the GRABONAUT browser extension to the GRABONAUT app (plus reusable host-registration library)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,7 +11,7 @@ name = "prism_native_host"
 path = "src/lib.rs"
 
 [[bin]]
-name = "prism-native-host"
+name = "grabonaut-native-host"
 path = "src/main.rs"
 required-features = ["host"]
 

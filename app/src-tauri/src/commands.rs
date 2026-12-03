@@ -845,7 +845,7 @@ pub async fn open_browser(browser: String) -> CmdResult<()> {
     crate::integration::open_browser(&browser)
 }
 
-/// Opens Prism's Chrome Web Store page in `browser`, or in the default browser when that one
+/// Opens GRABONAUT's Chrome Web Store page in `browser`, or in the default browser when that one
 /// can't be started.
 /// Linux: plays a sound through the system's player (Settings › Sounds' preview); elsewhere the
 /// window plays it itself.
@@ -898,11 +898,12 @@ pub async fn play_sound(
 
 #[tauri::command]
 pub async fn open_extension_store(app: AppHandle, browser: String) -> CmdResult<()> {
-    if crate::integration::open_extension_store(&browser).is_ok() {
-        return Ok(());
-    }
+    let firefox = crate::integration::uses_gecko(&browser);
+    let folder = crate::integration::extension_folder(&app, firefox)
+        .filter(|path| path.join("manifest.json").is_file())
+        .ok_or("GRABONAUT browser extension not found.")?;
     app.opener()
-        .open_url(crate::integration::store_url(&browser), None::<&str>)
+        .open_path(folder.to_string_lossy(), None::<&str>)
         .map_err(err)
 }
 
@@ -940,7 +941,7 @@ pub async fn toggle_dropzone(app: AppHandle) -> CmdResult<bool> {
 #[tauri::command]
 pub async fn main_window_starts_visible(core: State<'_, Core>) -> CmdResult<bool> {
     // The main window is created hidden and the UI shows it after its first paint, unless
-    // Prism started in the background (autostart) or "Start minimized" is on: then it stays
+    // GRABONAUT started in the background (autostart) or "Start minimized" is on: then it stays
     // in the tray until the user opens it. A main window created again (after it was closed in
     // the tray, see windows::release_main_later) is one the user asked for.
     use std::sync::atomic::Ordering;
@@ -949,8 +950,8 @@ pub async fn main_window_starts_visible(core: State<'_, Core>) -> CmdResult<bool
         || (!background && !core.settings().general.start_minimized))
 }
 
-/// Identifies this run of Prism, so a main window created again after a while in the tray can
-/// keep choices that last until Prism quits (an update postponed with "Later").
+/// Identifies this run of GRABONAUT, so a main window created again after a while in the tray can
+/// keep choices that last until GRABONAUT quits (an update postponed with "Later").
 #[tauri::command]
 pub fn app_run_id() -> u64 {
     static RUN: std::sync::OnceLock<u64> = std::sync::OnceLock::new();

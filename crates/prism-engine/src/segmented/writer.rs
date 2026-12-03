@@ -390,7 +390,7 @@ mod tests {
     #[tokio::test]
     async fn coalesces_writes_and_reports_durable_state() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("w.prismpart");
+        let path = dir.path().join("w.grabonautpart");
         let total = 3 << 20;
         let file = storage::create_part_file(&path, Some(total), true).unwrap();
         let table = Arc::new(SegmentTable::new(Some(total), 1 << 20, true));
@@ -434,7 +434,7 @@ mod tests {
     #[tokio::test]
     async fn discard_drops_buffers_and_closes_the_file() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("d.prismpart");
+        let path = dir.path().join("d.grabonautpart");
         let total = 1 << 20;
         let file = storage::create_part_file(&path, Some(total), true).unwrap();
         let table = Arc::new(SegmentTable::new(Some(total), 1 << 20, true));
@@ -472,7 +472,7 @@ mod tests {
             |p: &std::path::Path| std::fs::metadata(p).unwrap().file_attributes() & SPARSE != 0;
         let dir = tempfile::tempdir().unwrap();
 
-        let path = dir.path().join("p.prismpart");
+        let path = dir.path().join("p.grabonautpart");
         let total = 4u64 << 30;
         let file = storage::create_part_file(&path, Some(total), true).unwrap();
         if !sparse(&path) {
@@ -495,7 +495,7 @@ mod tests {
         );
         assert_eq!(std::fs::metadata(&path).unwrap().len(), total);
 
-        let done = dir.path().join("d.prismpart");
+        let done = dir.path().join("d.grabonautpart");
         let total = 1u64 << 20;
         let file = storage::create_part_file(&done, Some(total), true).unwrap();
         let table = Arc::new(SegmentTable::new(Some(total), 1 << 20, true));

@@ -8,7 +8,7 @@ use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 
-pub const TRAY_ID: &str = "prism-tray";
+pub const TRAY_ID: &str = "grabonaut-tray";
 
 /// Windows and Linux put the icon in the tray, macOS in the menu bar.
 const HIDE_LABEL: &str = if cfg!(target_os = "macos") {
@@ -126,7 +126,7 @@ pub struct TrayState {
 
 pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
     let item = |id: &str, text: &str| MenuItem::with_id(app, id, tr(text, &[]), true, None::<&str>);
-    let show = item("show", "Open Prism")?;
+    let show = item("show", "Open GRABONAUT")?;
     let add = item("add", "Add URL…")?;
     let pause = item("pause_all", "Pause all")?;
     let resume = item("resume_all", "Resume all")?;
@@ -146,7 +146,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
     let mini = item("mini", "Mini window")?;
     let drop = item("dropzone", "Drop zone")?;
     let hide = item("hide_tray", HIDE_LABEL)?;
-    let quit = item("quit", "Quit Prism")?;
+    let quit = item("quit", "Quit GRABONAUT")?;
     let sep = || PredefinedMenuItem::separator(app);
     let menu = Menu::with_items(
         app,
@@ -168,14 +168,14 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
     app.manage(TrayState {
         limiter: limiter.clone(),
         items: vec![
-            (show.clone(), "Open Prism"),
+            (show.clone(), "Open GRABONAUT"),
             (add.clone(), "Add URL…"),
             (pause.clone(), "Pause all"),
             (resume.clone(), "Resume all"),
             (mini.clone(), "Mini window"),
             (drop.clone(), "Drop zone"),
             (hide.clone(), HIDE_LABEL),
-            (quit.clone(), "Quit Prism"),
+            (quit.clone(), "Quit GRABONAUT"),
         ],
     });
 
@@ -192,7 +192,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
     let tray = TrayIconBuilder::with_id(TRAY_ID)
         .icon(Image::from_bytes(icon_bytes(false))?)
         .icon_as_template(cfg!(target_os = "macos"))
-        .tooltip("Prism")
+        .tooltip("GRABONAUT")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| {
@@ -218,7 +218,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<TrayIcon> {
                     let _ = app.state::<Core>().update_settings(&serde_json::json!({
                         "general": { "hideTrayIcon": true }
                     }));
-                    // The menu that offered this is gone now: open the window so Prism is not left
+                    // The menu that offered this is gone now: open the window so GRABONAUT is not left
                     // running with nothing on screen to click.
                     if !crate::windows::main_is_open(&app) {
                         crate::windows::show_main(&app);
@@ -283,10 +283,10 @@ pub fn update(app: &AppHandle, active: usize, speed: u64, icon_changed: bool) {
         return;
     };
     let tooltip = if active == 0 {
-        tr("Prism — idle", &[])
+        tr("GRABONAUT — idle", &[])
     } else {
         tr(
-            "Prism — {count} downloading · {speed}",
+            "GRABONAUT — {count} downloading · {speed}",
             &[
                 ("count", &active.to_string()),
                 ("speed", &human_speed(speed)),

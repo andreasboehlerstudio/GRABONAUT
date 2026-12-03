@@ -1,8 +1,8 @@
-# prism-native-host
+# grabonaut-native-host
 
 Tiny Rust binary (≈1 MB, starts and answers in a few ms) that browsers start through
-**native messaging** (`dev.prism.host`). It relays every message from the Prism extension
-to the running Prism app over loopback HTTP and writes the app's reply back.
+**native messaging** (`dev.grabonaut.host`). It relays every message from the GRABONAUT extension
+to the running GRABONAUT app over loopback HTTP and writes the app's reply back.
 
 The crate is also a **library** the app core reuses (`default-features = false` drops the
 HTTP client):
@@ -16,7 +16,7 @@ prism-native-host = { path = "../prism-native-host", default-features = false }
 | `registration` | `register(&RegisterOptions) -> Result<Vec<BrowserStatus>>`, `unregister(&[Browser], &Locations)`, `status(&[Browser], host_path, &Locations) -> Vec<BrowserStatus>` — the "Browser integration → Repair" page. Idempotent and fast: call `register` on every app start (self-healing). |
 | `paths` | `data_dir()`, `ipc_file()`, `logs_dir()`, `manifests_dir()`, `app_executable()` — the location contract below. |
 | `framing`, `protocol` | Native messaging framing and the envelope/error-code rules. |
-| constants | `HOST_NAME = "dev.prism.host"`, `CHROME_EXTENSION_ID = "mmcdeiglkbfbicdjboocmhehodogilfl"`, `FIREFOX_EXTENSION_ID = "prism@prismdl.site"` (the ID used before 1.1.6 is no longer allowed: it belongs to someone else on Firefox Add-ons), `caller_allowed` (the host serves only these extensions, plus IDs in `PRISM_EXTENSION_IDS`), `HOST_BINARY_NAME`, `APP_BINARY_NAME`. |
+| constants | `HOST_NAME = "dev.grabonaut.host"`, `CHROME_EXTENSION_ID = "lbclplogaofammalmhldadcdmhpppbfl"`, `FIREFOX_EXTENSION_ID = "{d74d8020-92cf-4910-93ed-b0844b33f1cd}"` (the ID used before 1.1.6 is no longer allowed: it belongs to someone else on Firefox Add-ons), `caller_allowed` (the host serves only these extensions, plus IDs in `GRABONAUT_EXTENSION_IDS`), `HOST_BINARY_NAME`, `APP_BINARY_NAME`. |
 
 ```rust
 use prism_native_host::registration::{self, RegisterOptions, Browser};
@@ -33,19 +33,19 @@ App data dir:
 
 | OS | Path |
 |---|---|
-| Windows | `%APPDATA%\Prism` |
-| macOS | `~/Library/Application Support/Prism` |
-| Linux / other Unix | `$XDG_DATA_HOME/prism` (if set and absolute), else `~/.local/share/prism` |
-| any | **`PRISM_DATA_DIR`** env var overrides all of the above (tests, portable/dev setups) |
+| Windows | `%APPDATA%\GRABONAUT` |
+| macOS | `~/Library/Application Support/GRABONAUT` |
+| Linux / other Unix | `$XDG_DATA_HOME/grabonaut` (if set and absolute), else `~/.local/share/grabonaut` |
+| any | **`GRABONAUT_DATA_DIR`** env var overrides all of the above (tests, portable/dev setups) |
 
 Files in the data dir:
 
 | File | Written by | Content |
 |---|---|---|
-| `ipc.json` | app | `{"port": u16, "token": "<hex, 64 chars recommended>", "pid": u32, "version": "x.y.z", "challenge": true}`. `challenge` (since 1.2.12): `GET /v1/health` with `X-Prism-Challenge: <hex>` answers `"proof"`, HMAC-SHA256 of `prism-ipc-health-v1:<challenge>` keyed with the token, and the host sends nothing until it checked one (a program that took the port of an app that quit without deleting the file can't make it). Without it the host goes on as before. Write it atomically (temp file + rename) **after** the IPC server listens; delete it on clean exit. The host `stat`s it on every request and re-reads it when it changes, so a removed file is detected instantly (a stale file pointing at a dead port costs one 600 ms connect timeout). |
-| `app-path` | app (optional) | One line: absolute path of the app launcher. Needed for AppImage (mount path changes every run): the app copies the host to `<data dir>/bin/prism-native-host` (stable path for the manifests) and writes `$APPIMAGE` here. Harmless on other OSes. |
-| `logs/native-host.log` (+ `.log.1`) | host | Rotated at 1 MiB. Debug lines only with `PRISM_HOST_DEBUG=1`. stdout is never used for anything but protocol frames. |
-| `native-messaging/dev.prism.host.chromium.json`, `…firefox.json` | `register` (Windows) | Host manifests the registry keys point to. |
+| `ipc.json` | app | `{"port": u16, "token": "<hex, 64 chars recommended>", "pid": u32, "version": "x.y.z", "challenge": true}`. `challenge` (since 1.2.12): `GET /v1/health` with `X-Grabonaut-Challenge: <hex>` answers `"proof"`, HMAC-SHA256 of `prism-ipc-health-v1:<challenge>` keyed with the token, and the host sends nothing until it checked one (a program that took the port of an app that quit without deleting the file can't make it). Without it the host goes on as before. Write it atomically (temp file + rename) **after** the IPC server listens; delete it on clean exit. The host `stat`s it on every request and re-reads it when it changes, so a removed file is detected instantly (a stale file pointing at a dead port costs one 600 ms connect timeout). |
+| `app-path` | app (optional) | One line: absolute path of the app launcher. Needed for AppImage (mount path changes every run): the app copies the host to `<data dir>/bin/grabonaut-native-host` (stable path for the manifests) and writes `$APPIMAGE` here. Harmless on other OSes. |
+| `logs/native-host.log` (+ `.log.1`) | host | Rotated at 1 MiB. Debug lines only with `GRABONAUT_HOST_DEBUG=1`. stdout is never used for anything but protocol frames. |
+| `native-messaging/dev.grabonaut.host.chromium.json`, `…firefox.json` | `register` (Windows) | Host manifests the registry keys point to. |
 
 ## Relay behaviour
 
@@ -71,9 +71,9 @@ CREATE_NEW_PROCESS_GROUP` (+ `CREATE_BREAKAWAY_FROM_JOB` when the browser's job 
 so the app survives the browser closing the port), own process group on Unix — then polls
 for `ipc.json` + a successful `GET /v1/health` (with the proof when `challenge` is set; never
 with the token) for up to **8 s**. Only one launch happens at a
-time. App executable resolution order: env **`PRISM_APP_PATH`** → the path in
-**`<data dir>/app-path`** (if the file and its target exist) → **`prism(.exe)` next to the
-host binary** (on macOS the host sits in `Prism.app/Contents/MacOS/` next to `prism`).
+time. App executable resolution order: env **`GRABONAUT_APP_PATH`** → the path in
+**`<data dir>/app-path`** (if the file and its target exist) → **`grabonaut(.exe)` next to the
+host binary** (on macOS the host sits in `GRABONAUT.app/Contents/MacOS/` next to `grabonaut`).
 
 `--background` contract for the app: start without showing a window (tray only), be
 single-instance (forward to the running instance), start the IPC server, write `ipc.json`,
@@ -96,32 +96,32 @@ then serve the message the host retries.
 
 ## Command line
 
-Browsers start the host as `prism-native-host chrome-extension://<id>/ [--parent-window=N]`
-(Chromium) or `prism-native-host <manifest.json> <extension id>` (Firefox). Anything that
+Browsers start the host as `grabonaut-native-host chrome-extension://<id>/ [--parent-window=N]`
+(Chromium) or `grabonaut-native-host <manifest.json> <extension id>` (Firefox). Anything that
 is not one of the subcommand keywords below runs the relay, so a browser can never trigger
 a subcommand.
 
 ```
-prism-native-host register   [--browsers all|chrome,edge,...] [--extension-id-chrome <id>]... \
+grabonaut-native-host register   [--browsers all|chrome,edge,...] [--extension-id-chrome <id>]... \
                              [--extension-id-firefox <id>]... [--manifest-dir <dir>] [--host-path <exe>]
-prism-native-host unregister [--browsers ...] [--manifest-dir <dir>]
-prism-native-host status     [--browsers ...] [--manifest-dir <dir>] [--host-path <exe>]   # JSON
-prism-native-host --version | --help
+grabonaut-native-host unregister [--browsers ...] [--manifest-dir <dir>]
+grabonaut-native-host status     [--browsers ...] [--manifest-dir <dir>] [--host-path <exe>]   # JSON
+grabonaut-native-host --version | --help
 ```
 
 Browsers: `chrome`, `chromium`, `edge`, `brave`, `vivaldi`, `opera`, `chrome-for-testing`,
-`firefox` (`all` = default). Default extension IDs: Chromium `mmcdeiglkbfbicdjboocmhehodogilfl`,
-Firefox `prism@prismdl.site`. The host also checks the caller the browser names and exits for any other extension; an extension built with an ID of its own needs that ID in `PRISM_EXTENSION_IDS` (comma separated) as well as `--extension-id-*` at registration.
+`firefox` (`all` = default). Default extension IDs: Chromium `lbclplogaofammalmhldadcdmhpppbfl`,
+Firefox `{d74d8020-92cf-4910-93ed-b0844b33f1cd}`. The host also checks the caller the browser names and exits for any other extension; an extension built with an ID of its own needs that ID in `GRABONAUT_EXTENSION_IDS` (comma separated) as well as `--extension-id-*` at registration.
 
 ## Where registration writes
 
 * **Windows** (per user, no admin): manifests in `<data dir>\native-messaging\`, registry
-  default value of `HKCU\Software\<vendor>\NativeMessagingHosts\dev.prism.host`:
+  default value of `HKCU\Software\<vendor>\NativeMessagingHosts\dev.grabonaut.host`:
   Chrome, Brave, Vivaldi, Opera → `Google\Chrome` (they read Chrome's key); Edge →
   `Microsoft\Edge`; Chromium and Chrome for Testing → `Chromium` (verified with Playwright's
   Chrome for Testing 156); Firefox, Zen and Waterfox → `Mozilla`. Unregistering a subset of browsers keeps a
   key that a browser outside that subset shares (e.g. `--browsers brave` keeps Chrome's key).
-* **Linux**: `dev.prism.host.json` in `$XDG_CONFIG_HOME` (default `~/.config`)
+* **Linux**: `dev.grabonaut.host.json` in `$XDG_CONFIG_HOME` (default `~/.config`)
   `/google-chrome`, `/google-chrome-beta`, `/google-chrome-unstable` (Chrome Dev),
   `/google-chrome-canary` (every Chrome channel reads only its own dir),
   `/google-chrome-for-testing`, `/chromium`, `/microsoft-edge`, `/BraveSoftware/Brave-Browser`,
@@ -148,8 +148,8 @@ cargo test -p prism-native-host
 
 * unit: framing (fragmented reads, 5 MiB frames, limits), argument detection (Chrome/Firefox
   invocations vs subcommands), data-dir and app-path resolution, manifest generation,
-  a sandboxed register → status → unregister cycle (temp dir + `HKCU\Software\PrismTest<pid>`).
-* `tests/relay.rs`: spawns the built binary against a std-only mock app (`PRISM_DATA_DIR`):
+  a sandboxed register → status → unregister cycle (temp dir + `HKCU\Software\GRABONAUTTest<pid>`).
+* `tests/relay.rs`: spawns the built binary against a std-only mock app (`GRABONAUT_DATA_DIR`):
   relay + latency, malformed JSON, `hostPing`, concurrency (slow request doesn't block a fast
   one), oversized reply, structured app errors, 2 MiB incoming message, EOF → exit 0,
   `noLaunch` → `app_not_running`, missing app → `app_unreachable`, stale `ipc.json`,

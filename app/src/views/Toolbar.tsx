@@ -10,6 +10,11 @@ import { canPause, canResume, displayName } from "../lib/present";
 import { useApp } from "../lib/store";
 import { attempt, useUi } from "../lib/ui";
 import { win } from "../lib/win";
+import { openImport } from "./Importer";
+import { Plus, Ellipsis } from "lucide-react";
+import { openMenuAt } from "../components/MenuHost";
+import { getLanguage } from "../lib/i18n";
+import type { MenuEntry } from "../lib/ui";
 import { keyLabel } from "../lib/platform";
 
 /** Toolbar buttons Settings › Appearance can hide (#224, #222); Add URL, Resume, Pause and Delete
@@ -52,48 +57,37 @@ export function Toolbar() {
   const hidden = new Set(hiddenTools ?? []);
   const show = (id: ToolbarTool) => !hidden.has(id);
 
+  const tools: MenuEntry[] = [];
+  if (show("batch")) tools.push({icon:"batch", label:t("Batch download"), onSelect:()=>ui().openDialog({kind:"batch"})});
+  if (show("grabber")) tools.push({icon:"grabber", label:t("Site grabber"), onSelect:()=>ui().openSheet({kind:"grabber"})});
+  if (show("model")) tools.push({icon:"model", label:t("Download a model from Hugging Face"), onSelect:()=>void attempt(api.openWindow("model"))});
+  if (show("queue") && queue) tools.push(
+    {icon:"start-queue", label:t("Start {name}", { name: displayName(queue.name) }), disabled:queue.running, onSelect:()=>void attempt(api.startQueue(queue.id))},
+    {icon:"stop-queue", label:t("Stop {name}", { name: displayName(queue.name) }), disabled:!queue.running, onSelect:()=>void attempt(api.stopQueue(queue.id))}
+  );
+  if (show("scheduler")) tools.push({icon:"scheduler", label:t("Scheduler"), onSelect:()=>ui().openSheet({kind:"scheduler", queueId:queue?.id})});
+  if (show("mini")) tools.push({icon:"mini-mode", label:t("Mini window"), kbd:"Ctrl Shift M", onSelect:actions.toggleMini});
+  if (show("remove-completed")) tools.push({icon:"delete-completed",label:t("Remove completed from the list"),disabled:!hasFinished,onSelect:()=>void attempt(api.removeCompleted(),t("Could not remove completed downloads"))});
+  tools.push({icon:"link",label:t("Add URL"),onSelect:actions.openAddUrl});
   return (
     <header className="toolbar" data-tauri-drag-region role="toolbar" aria-label={t("Download actions")}>
-      {/* The buttons that don't fit a narrow window (or long labels) drop out of sight; the
-          search and the window buttons always stay (#182), and Settings in the compact view. */}
-      <div className="toolbar__tools" data-tauri-drag-region>
-      <button type="button" className="btn btn--primary" onClick={actions.openAddUrl} data-tip={t("Add a download address")} data-kbd="Ctrl N">
-        <Icon name="plus" size={16} strokeWidth={2} />
-        {t("Add URL")}
+      <button type="button" className="btn btn--primary new-task" onClick={()=>openImport()} data-tip={t("Add a download address")} data-kbd="Ctrl N">
+        <Plus size={17} strokeWidth={2.5}/><span>{getLanguage()==="de" ? "Neuer Download" : "New download"}</span>
       </button>
-      <IconButton icon="resume" label={t("Resume")} kbd="Space" disabled={!anyResumable} onClick={() => actions.resume(selection)} />
-      <IconButton icon="pause" label={t("Pause")} kbd="Space" disabled={!anyPausable} onClick={() => actions.pause(selection)} />
-      {show("start-all") && <IconButton icon="start-all" label={t("Start all")} disabled={!hasStartable} onClick={actions.resumeAll} />}
-      {show("stop-all") && <IconButton icon="stop-all" label={t("Stop all")} disabled={!hasStoppable} onClick={actions.pauseAll} />}
-      <span className="tb-sep" />
-      <IconButton icon="delete" label={t("Delete")} kbd="Del" disabled={!selection.length} onClick={() => actions.requestDelete(selection)} />
-      {show("remove-completed") && (
-        <IconButton icon="delete-completed" label={t("Remove completed from the list")} disabled={!hasFinished} onClick={() => void attempt(api.removeCompleted(), t("Could not remove completed downloads"))} />
-      )}
-      {(show("queue") || show("scheduler")) && <span className="tb-sep" />}
-      {show("queue") && (
-        <>
-          <IconButton icon="start-queue" label={queue ? t("Start {name}", { name: displayName(queue.name) }) : t("Start queue")} disabled={!queue || queue.running} onClick={() => queue && void attempt(api.startQueue(queue.id))} />
-          <IconButton icon="stop-queue" label={queue ? t("Stop {name}", { name: displayName(queue.name) }) : t("Stop queue")} disabled={!queue || !queue.running} onClick={() => queue && void attempt(api.stopQueue(queue.id))} />
-        </>
-      )}
-      {show("scheduler") && <IconButton icon="scheduler" label={t("Scheduler")} onClick={() => ui().openSheet({ kind: "scheduler", queueId: queue?.id })} />}
-      {["grabber", "batch", "model", "limiter", "mini"].some((id) => show(id as ToolbarTool)) && <span className="tb-sep toolbar-wide-only" />}
-      {show("grabber") && <IconButton icon="grabber" label={t("Site grabber")} onClick={() => ui().openSheet({ kind: "grabber" })} />}
-      {show("batch") && <IconButton icon="batch" className="toolbar-wide-only" label={t("Batch download")} onClick={() => ui().openDialog({ kind: "batch" })} />}
-      {show("model") && <IconButton icon="model" label={t("Download a model from Hugging Face")} onClick={() => void attempt(api.openWindow("model"))} />}
-      {show("limiter") && (
-        <IconButton
-          icon="speed-limiter"
-          className="toolbar-wide-only"
-          label={limiter ? t("Speed limiter on · {limit}", { limit: `${formatBytes(limit)}/s` }) : t("Speed limiter off")}
-          kbd="Ctrl L"
-          pressed={limiter}
-          onClick={() => void actions.toggleLimiter()}
-        />
-      )}
-      {show("mini") && <IconButton icon="mini-mode" className="toolbar-wide-only" label={t("Mini window")} kbd="Ctrl Shift M" onClick={actions.toggleMini} />}
+      <div className="toolbar__tools" data-tauri-drag-region>
+        {selection.length > 0 ? <>
+          <IconButton icon="resume" label={t("Resume")} kbd="Space" disabled={!anyResumable} onClick={() => actions.resume(selection)} />
+          <IconButton icon="pause" label={t("Pause")} kbd="Space" disabled={!anyPausable} onClick={() => actions.pause(selection)} />
+          <IconButton icon="delete" label={t("Delete")} kbd="Del" onClick={() => actions.requestDelete(selection)} />
+        </> : <>
+          {show("start-all") && <IconButton icon="start-all" label={t("Start all")} disabled={!hasStartable} onClick={actions.resumeAll} />}
+          {show("stop-all") && <IconButton icon="stop-all" label={t("Stop all")} disabled={!hasStoppable} onClick={actions.pauseAll} />}
+        </>}
+        <span className="tb-sep" />
+        {show("scheduler") && <IconButton icon="scheduler" label={t("Scheduler")} onClick={()=>ui().openSheet({kind:"scheduler",queueId:queue?.id})}/>}
+        {show("limiter") && <IconButton icon="speed-limiter" label={limiter ? t("Speed limiter on · {limit}", { limit: formatBytes(limit)+"/s" }) : t("Speed limiter off")} kbd="Ctrl L" pressed={limiter} onClick={()=>void actions.toggleLimiter()}/>}
       </div>
+      <button type="button" className="tb-btn more-tools" data-tip={t("Tools")} aria-label={t("Tools")} onClick={e=>openMenuAt(e.currentTarget,tools)}><Ellipsis size={19}/></button>
       <span className="spacer" data-tauri-drag-region />
       <SearchBox />
       {/* Without a tray icon its Quit is gone, so the window has one (#60). */}
