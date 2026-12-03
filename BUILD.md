@@ -21,6 +21,10 @@ Für das portable ZIP nach dem Release-Build unter Windows genügt folgender Bef
 
 Das ZIP liegt unter `packaging/out`. Die zugehörige `portable.txt` schaltet den Datenpfad um.
 
+## Windows-Pakete mit GitHub Actions
+
+Unter **Actions → Windows packages (unsigned) → Run workflow** kannst du Setup und Portable aus dem gewählten Branch bauen. Der Workflow stellt beide Pakete und SHA-256-Prüfsummen sieben Tage lang als Build-Artefakt bereit. Er erstellt keine GitHub-Release und signiert keine Dateien.
+
 ## Entwicklung und Tests
 
 ```powershell
